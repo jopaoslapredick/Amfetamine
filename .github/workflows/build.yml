@@ -1,0 +1,57 @@
+name: Build Amfetamine IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer || true
+
+      - name: Verify kernelcache resource
+        run: |
+          SIZE=$(wc -c < Taurine/resources/kernelcache_14_5_1)
+          echo "kernelcache_14_5_1 size: $SIZE bytes"
+          if [ "$SIZE" -eq 0 ]; then
+            echo "::warning::kernelcache_14_5_1 is empty (0 bytes) - fallback to /private/preboot will be used"
+          fi
+
+      - name: Build unsigned .app
+        run: |
+          xcodebuild \
+            -project Taurine.xcodeproj \
+            -scheme Taurine \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Sign with ldid & Package Amfetamine.ipa
+        run: |
+          brew install ldid || true
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
+          ENT_PATH=$(find Taurine -name "*.entitlements" | head -n 1)
+          if [ -n "$ENT_PATH" ]; then
+            ldid -S"$ENT_PATH" "$APP_PATH"
+          else
+            ldid -S "$APP_PATH"
+          fi
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -qr Amfetamine.ipa Payload
+
+      - name: Upload Amfetamine.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amfetamine-14.5.1
+          path: Amfetamine.ipa
