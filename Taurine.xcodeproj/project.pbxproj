@@ -448,8 +448,8 @@
 			children = (
 				A14F5E06145E14C500145E14 /* hemlock.h */,
 				A14F5E07145E14C500145E14 /* util.h */,
-				A14F5E03145E14C500145E14 /* hemlock.c */,
-				A14F5E05145E14C500145E14 /* util.c */,
+				A14F5E02145E14C500145E14 /* hemlock.c */,
+				A14F5E04145E14C500145E14 /* util.c */,
 			);
 			path = hemlock;
 			sourceTree = "<group>";

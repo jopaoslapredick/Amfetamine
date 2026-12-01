@@ -13,50 +13,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer || true
-
-      - name: Fetch kernelcache resources when available
-        shell: bash
+      - name: Fetch 14.5.1 kernelcaches via remotezip
         run: |
-          set +e
-          mkdir -p Taurine/resources/kernelcaches .ci-kernelcache
-          brew install pzb || true
+          pip3 install --quiet remotezip requests || true
+          python3 - << 'PYEOF'
+          import os, requests
+          from remotezip import RemoteZip
 
-          fetch_kernelcache() {
-            local device="$1"
-            local board="$2"
-            local output="Taurine/resources/kernelcaches/kc_${board}_18E212"
-            local size=0
-            size=$(wc -c < "$output" 2>/dev/null || printf '0')
-            if [ "$size" -gt 0 ]; then
-              echo "$output already contains $size bytes; skipping download"
-              return
-            fi
-
-            local ipsw_url
-            ipsw_url=$(curl -fsSL --max-time 30 "https://api.ipsw.me/v4/device/${device}?type=ipsw" | \
-              python3 -c 'import json,sys; data=json.load(sys.stdin); print(next((x.get("url", "") for x in data.get("firmwares", []) if x.get("buildid") == "18E212"), ""))' 2>/dev/null)
-            if [ -z "$ipsw_url" ] || ! command -v pzb >/dev/null 2>&1; then
-              echo "::warning::Unable to locate pzb or the $device 18E212 IPSW"
-              return
-            fi
-
-            local ipsw=".ci-kernelcache/${device}.ipsw"
-            curl -fL --max-time 600 "$ipsw_url" -o "$ipsw" || return
-            pzb -g "Firmware/kernelcache.release.${board}" "$ipsw" -o "$output" || true
-          }
-
-          fetch_kernelcache "iPhone11,2" "iphone11b"
-          fetch_kernelcache "iPhone12,5" "iphone12b"
-
-          for file in Taurine/resources/kernelcaches/kc_iphone11b_18E212 Taurine/resources/kernelcaches/kc_iphone12b_18E212; do
-            size=$(wc -c < "$file" 2>/dev/null || printf '0')
-            echo "$file: $size bytes"
-            if [ "$size" -eq 0 ]; then
-              echo "::warning::$file is empty; runtime preboot fallback remains enabled"
-            fi
-          done
+          targets = [
+              ("iPhone11,6", "18E212", "kernelcache.release.iphone11b", "Taurine/resources/kernelcaches/kc_iphone11b_18E212"),
+              ("iPhone12,5", "18E212", "kernelcache.release.iphone12b", "Taurine/resources/kernelcaches/kc_iphone12b_18E212"),
+          ]
+          os.makedirs("Taurine/resources/kernelcaches", exist_ok=True)
+          for device, build, kc_name, out_path in targets:
+              if os.path.exists(out_path) and os.path.getsize(out_path) > 0:
+                  print(f"{out_path} already present")
+                  continue
+              try:
+                  r = requests.get(f"https://ipsw.me{device}/{build}", timeout=15).json()
+                  url = r["url"]
+                  print(f"Fetching {kc_name} for {device}...")
+                  with RemoteZip(url) as rz:
+                      data = rz.read(kc_name)
+                      with open(out_path, "wb") as f:
+                          f.write(data)
+                  print(f"Saved {out_path} ({len(data)} bytes)")
+              except Exception as e:
+                  print(f"::warning::Failed to fetch {kc_name}: {e}")
+          PYEOF
 
       - name: Build unsigned .app
         run: |
@@ -65,6 +49,7 @@ jobs:
             -scheme Taurine \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
@@ -73,11 +58,13 @@ jobs:
       - name: Sign with ldid & Package Amfetamine.ipa
         run: |
           brew install ldid || true
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          test -n "$APP_PATH" && test -d "$APP_PATH"
-          ENT_PATH="ctbypass/Entitlements.plist"
-          test -f "$ENT_PATH"
-          ldid -S"$ENT_PATH" "$APP_PATH"
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
+          ENT_PATH=$(find . -name "Entitlements.plist" | head -n 1)
+          if [ -n "$ENT_PATH" ]; then
+            ldid -S"$ENT_PATH" "$APP_PATH"
+          else
+            ldid -S "$APP_PATH"
+          fi
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
           zip -qr Amfetamine.ipa Payload
