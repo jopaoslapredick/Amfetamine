@@ -259,6 +259,29 @@ class ViewController: UIViewController, ElectraUI {
                         any_proc = our_proc_kAddr
                         hasKernelRw = true
                     }
+                case .hemlock:
+                    print("Selecting Hemlock [physpuppet] for iOS 14.0 - 14.5.1")
+                    LogStream.shared.pause()
+                    let ret = hemlock_start_krw()
+                    LogStream.shared.resume()
+                    if ret == 0 {
+                        print("Successfully exploited kernel with Hemlock!")
+                        any_proc = hemlock_self_proc()
+                        hasKernelRw = any_proc != 0 && isKernRwReady()
+                        if !hasKernelRw {
+                            hemlock_abort_krw()
+                        }
+                    }
+                    if !hasKernelRw {
+                        print("Hemlock failed; falling back to kfd [physpuppet]")
+                        LogStream.shared.pause()
+                        let fallback = do_kopen(0x800, 0x0, 0x2, 0x2)
+                        LogStream.shared.resume()
+                        if fallback != 0 {
+                            any_proc = our_proc_kAddr
+                            hasKernelRw = true
+                        }
+                    }
                 case .kfdPhysPuppet:
                     print("Selecting kfd [physpuppet] for iOS 14.0 - 14.8.1")
                     LogStream.shared.pause()

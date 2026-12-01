@@ -13,7 +13,9 @@
 		E1877E0F26A8D432000890AD /* ThemeImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1877E0E26A8D432000890AD /* ThemeImagePicker.swift */; };
 		F104E092260093FD00214144 /* extractKernel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F104E091260093FD00214144 /* extractKernel.swift */; };
 		F15B3CD325F8162E002C1D78 /* basebinaries.tar in Resources */ = {isa = PBXBuildFile; fileRef = F15B3CD225F8162E002C1D78 /* basebinaries.tar */; };
-		A14F5E01145E14C500145E14 /* kernelcache_14_5_1 in Resources */ = {isa = PBXBuildFile; fileRef = A14F5E00145E14C500145E14 /* kernelcache_14_5_1 */; };
+		A14F5E01145E14C500145E14 /* kernelcaches in Resources */ = {isa = PBXBuildFile; fileRef = A14F5E00145E14C500145E14 /* kernelcaches */; };
+		A14F5E03145E14C500145E14 /* hemlock.c in Sources */ = {isa = PBXBuildFile; fileRef = A14F5E02145E14C500145E14 /* hemlock.c */; };
+		A14F5E05145E14C500145E14 /* util.c in Sources */ = {isa = PBXBuildFile; fileRef = A14F5E04145E14C500145E14 /* util.c */; };
 		F15B3CD725F8164B002C1D78 /* tar.gz in Resources */ = {isa = PBXBuildFile; fileRef = F15B3CD525F8164A002C1D78 /* tar.gz */; };
 		F15B3CD825F8164B002C1D78 /* uicache.gz in Resources */ = {isa = PBXBuildFile; fileRef = F15B3CD625F8164B002C1D78 /* uicache.gz */; };
 		F15B3CE025F8166C002C1D78 /* essential_0-4_iphoneos-arm.deb in Resources */ = {isa = PBXBuildFile; fileRef = F15B3CDA25F81661002C1D78 /* essential_0-4_iphoneos-arm.deb */; };
@@ -140,8 +142,12 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A14F5E00145E14C500145E14 /* kernelcache_14_5_1 */ = {isa = PBXFileReference; lastKnownFileType = file; path = kernelcache_14_5_1; sourceTree = "<group>"; };
-		8722908125D5BC40008E11FA /* Taurine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Taurine.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A14F5E00145E14C500145E14 /* kernelcaches */ = {isa = PBXFileReference; lastKnownFileType = folder; path = kernelcaches; sourceTree = "<group>"; };
+		A14F5E02145E14C500145E14 /* hemlock.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = hemlock.c; sourceTree = "<group>"; };
+		A14F5E04145E14C500145E14 /* util.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = util.c; sourceTree = "<group>"; };
+		A14F5E06145E14C500145E14 /* hemlock.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = hemlock.h; sourceTree = "<group>"; };
+		A14F5E07145E14C500145E14 /* util.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = util.h; sourceTree = "<group>"; };
+		8722908125D5BC40008E11FA /* Amfetamine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Amfetamine.app; sourceTree = BUILT_PRODUCTS_DIR; };
 
 		8722909025D5BC41008E11FA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8722909325D5BC41008E11FA /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -304,7 +310,7 @@
 		8722908225D5BC40008E11FA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8722908125D5BC40008E11FA /* Taurine.app */,
+				8722908125D5BC40008E11FA /* Amfetamine.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -377,7 +383,7 @@
 		F10E69CE25ECFEC300394109 /* resources */ = {
 			isa = PBXGroup;
 			children = (
-				A14F5E00145E14C500145E14 /* kernelcache_14_5_1 */,
+				A14F5E00145E14C500145E14 /* kernelcaches */,
 				F15B3CD225F8162E002C1D78 /* basebinaries.tar */,
 				F15B3CE825F81719002C1D78 /* bootstrap.tar.gz */,
 				F18579FB2A92FDFE004AD2CD /* ctbypass.gz */,
@@ -431,9 +437,21 @@
 			children = (
 				F17AE28925F2CAC700EFDD80 /* common */,
 				8722909E25D5BC5A008E11FA /* cicuta_virosa */,
+				A14F5E0A145E14C500145E14 /* hemlock */,
 				F18579B72A92D970004AD2CD /* kfd */,
 			);
 			path = exploit;
+			sourceTree = "<group>";
+		};
+		A14F5E0A145E14C500145E14 /* hemlock */ = {
+			isa = PBXGroup;
+			children = (
+				A14F5E06145E14C500145E14 /* hemlock.h */,
+				A14F5E07145E14C500145E14 /* util.h */,
+				A14F5E03145E14C500145E14 /* hemlock.c */,
+				A14F5E05145E14C500145E14 /* util.c */,
+			);
+			path = hemlock;
 			sourceTree = "<group>";
 		};
 		F17AE28925F2CAC700EFDD80 /* common */ = {
@@ -680,7 +698,7 @@
 			);
 			name = Taurine;
 			productName = ios14hax;
-			productReference = 8722908125D5BC40008E11FA /* Taurine.app */;
+			productReference = 8722908125D5BC40008E11FA /* Amfetamine.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -771,7 +789,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A14F5E01145E14C500145E14 /* kernelcache_14_5_1 in Resources */,
+				A14F5E01145E14C500145E14 /* kernelcaches in Resources */,
 				F15C33AF25EC1E340013351E /* BuildConfigs.xcconfig in Resources */,
 				F17E74EA25FF2CCD008262A7 /* Main.storyboard in Resources */,
 				F17E750F25FF2DD9008262A7 /* LaunchScreen.storyboard in Resources */,
@@ -825,6 +843,8 @@
 				F17E752A25FF2E22008262A7 /* KernelRW.cpp in Sources */,
 				F17E752B25FF2E22008262A7 /* libgeneral_exception.cpp in Sources */,
 				F17E752C25FF2E22008262A7 /* KernelRwWrapper.cc in Sources */,
+				A14F5E03145E14C500145E14 /* hemlock.c in Sources */,
+				A14F5E05145E14C500145E14 /* util.c in Sources */,
 				E1877E0F26A8D432000890AD /* ThemeImagePicker.swift in Sources */,
 				F17E752E25FF2E29008262A7 /* ProgressFill.swift in Sources */,
 				F17E752F25FF2E29008262A7 /* ProgressLabel.swift in Sources */,
@@ -1023,7 +1043,7 @@
 				);
 				MARKETING_VERSION = "1.1.7-3";
 				PRODUCT_BUNDLE_IDENTIFIER = org.coolstar.taurine;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Amfetamine;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Taurine/Taurine-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1053,7 +1073,7 @@
 				);
 				MARKETING_VERSION = "1.1.7-3";
 				PRODUCT_BUNDLE_IDENTIFIER = org.coolstar.taurine;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = Amfetamine;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "Taurine/Taurine-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;

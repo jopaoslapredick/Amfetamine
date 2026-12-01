@@ -11,6 +11,7 @@
 #include "signPAC.h"
 #include "iokit.h"
 #import "cicuta_virosa.h"
+#import "exploit/hemlock/hemlock.h"
 #import <xpc/xpc.h>
 #include "jailbreak_daemonUser.h"
 

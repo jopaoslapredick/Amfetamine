@@ -16,13 +16,47 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_15.4.app/Contents/Developer || true
 
-      - name: Verify kernelcache resource
+      - name: Fetch kernelcache resources when available
+        shell: bash
         run: |
-          SIZE=$(wc -c < Taurine/resources/kernelcache_14_5_1)
-          echo "kernelcache_14_5_1 size: $SIZE bytes"
-          if [ "$SIZE" -eq 0 ]; then
-            echo "::warning::kernelcache_14_5_1 is empty (0 bytes) - fallback to /private/preboot will be used"
-          fi
+          set +e
+          mkdir -p Taurine/resources/kernelcaches .ci-kernelcache
+          brew install pzb || true
+
+          fetch_kernelcache() {
+            local device="$1"
+            local board="$2"
+            local output="Taurine/resources/kernelcaches/kc_${board}_18E212"
+            local size=0
+            size=$(wc -c < "$output" 2>/dev/null || printf '0')
+            if [ "$size" -gt 0 ]; then
+              echo "$output already contains $size bytes; skipping download"
+              return
+            fi
+
+            local ipsw_url
+            ipsw_url=$(curl -fsSL --max-time 30 "https://api.ipsw.me/v4/device/${device}?type=ipsw" | \
+              python3 -c 'import json,sys; data=json.load(sys.stdin); print(next((x.get("url", "") for x in data.get("firmwares", []) if x.get("buildid") == "18E212"), ""))' 2>/dev/null)
+            if [ -z "$ipsw_url" ] || ! command -v pzb >/dev/null 2>&1; then
+              echo "::warning::Unable to locate pzb or the $device 18E212 IPSW"
+              return
+            fi
+
+            local ipsw=".ci-kernelcache/${device}.ipsw"
+            curl -fL --max-time 600 "$ipsw_url" -o "$ipsw" || return
+            pzb -g "Firmware/kernelcache.release.${board}" "$ipsw" -o "$output" || true
+          }
+
+          fetch_kernelcache "iPhone11,2" "iphone11b"
+          fetch_kernelcache "iPhone12,5" "iphone12b"
+
+          for file in Taurine/resources/kernelcaches/kc_iphone11b_18E212 Taurine/resources/kernelcaches/kc_iphone12b_18E212; do
+            size=$(wc -c < "$file" 2>/dev/null || printf '0')
+            echo "$file: $size bytes"
+            if [ "$size" -eq 0 ]; then
+              echo "::warning::$file is empty; runtime preboot fallback remains enabled"
+            fi
+          done
 
       - name: Build unsigned .app
         run: |
@@ -39,13 +73,11 @@ jobs:
       - name: Sign with ldid & Package Amfetamine.ipa
         run: |
           brew install ldid || true
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
-          ENT_PATH=$(find Taurine -name "*.entitlements" | head -n 1)
-          if [ -n "$ENT_PATH" ]; then
-            ldid -S"$ENT_PATH" "$APP_PATH"
-          else
-            ldid -S "$APP_PATH"
-          fi
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_PATH" && test -d "$APP_PATH"
+          ENT_PATH="ctbypass/Entitlements.plist"
+          test -f "$ENT_PATH"
+          ldid -S"$ENT_PATH" "$APP_PATH"
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
           zip -qr Amfetamine.ipa Payload
