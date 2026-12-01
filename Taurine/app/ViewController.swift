@@ -1,6 +1,6 @@
 //
 //  ViewController.swift
-//  taurine
+//  Amfetamine
 //
 //  Created by 23 Aaron on 28/02/2021.
 //
@@ -97,6 +97,9 @@ class ViewController: UIViewController, ElectraUI {
         
         self.themeImagePicker = ThemeImagePicker(presentationController: self, delegate: self)
         colorPickerViewController.delegate = self
+        if UserDefaults.standard.string(forKey: "theme") == nil {
+            UserDefaults.standard.set("reiCyber", forKey: "theme")
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(updateTheme), name: ThemesManager.themeChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(self.showColourPicker(_:)), name: ColourPickerCell.showColourPicker, object: nil)
         self.updateTheme()
@@ -399,7 +402,7 @@ class ViewController: UIViewController, ElectraUI {
     }
     
     @IBAction func openDiscord(){
-        UIApplication.shared.open(URL(string: "https://taurine.app/discord")!, options: [:], completionHandler: nil)
+        UIApplication.shared.open(URL(string: "https://github.com/amfetamine/amfetamine/discussions")!, options: [:], completionHandler: nil)
     }
     
     @IBAction func photoLibrary(_ sender: Any?) {

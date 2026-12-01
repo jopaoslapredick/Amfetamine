@@ -19,114 +19,33 @@ class ThemesManager {
     }()
     
     private let themes: [String: Theme] = [
-        "default": Theme(colorViewBackgrounds: [
-            .init(baseColour: .black, linearGradients: [
-                .init(colours: [UIColor(red: 165/255, green: 0/255, blue: 0/255, alpha: 1), UIColor(red: 0/255, green: 11/255, blue: 141/255, alpha: 1)], angle: 47)
+        "reiCyber": Theme(colorViewBackgrounds: [
+            .init(baseColour: UIColor(red: 5/255, green: 10/255, blue: 30/255, alpha: 1), linearGradients: [
+                .init(colours: [UIColor(red: 20/255, green: 75/255, blue: 150/255, alpha: 1), UIColor(red: 30/255, green: 225/255, blue: 235/255, alpha: 1)], angle: 35)
             ], overlayImage: nil)
-        ], backgroundImage: nil, backgroundOverlay: nil, enableBlur: false),
-        
-        "sugarfree": Theme(colorViewBackgrounds: [
-            .init(baseColour: .black, linearGradients: [
-                .init(colours: [UIColor(red: 40/255, green: 175/255, blue: 200/255, alpha: 0.8), UIColor(red: 160/255, green: 160/255, blue: 160/255, alpha: 1)], angle: 70)
+        ], backgroundImage: nil, backgroundOverlay: UIColor(white: 0, alpha: 0.08), progressGradientColors: [UIColor(red: 45/255, green: 220/255, blue: 255/255, alpha: 1), UIColor(red: 90/255, green: 100/255, blue: 255/255, alpha: 1)], enableBlur: true),
+        "midnightAcid": Theme(colorViewBackgrounds: [
+            .init(baseColour: UIColor(red: 10/255, green: 4/255, blue: 20/255, alpha: 1), linearGradients: [
+                .init(colours: [UIColor(red: 45/255, green: 5/255, blue: 85/255, alpha: 1), UIColor(red: 170/255, green: 20/255, blue: 220/255, alpha: 1)], angle: 55)
             ], overlayImage: nil)
-        ], backgroundImage: nil, backgroundOverlay: nil, enableBlur: false),
-        
-        "mangoCrazy": Theme(colorViewBackgrounds: [
-            .init(baseColour: .black, linearGradients: [
-                .init(colours: [UIColor(red: 4/255, green: 160/255, blue: 205/255, alpha: 1), UIColor(red: 226/255, green: 171/255, blue: 54/255, alpha: 1)], angle: 47)
+        ], backgroundImage: nil, backgroundOverlay: UIColor(white: 0, alpha: 0.12), progressGradientColors: [UIColor(red: 220/255, green: 50/255, blue: 255/255, alpha: 1), UIColor(red: 75/255, green: 220/255, blue: 170/255, alpha: 1)], enableBlur: true),
+        "obsidian": Theme(colorViewBackgrounds: [
+            .init(baseColour: UIColor(white: 0.025, alpha: 1), linearGradients: [
+                .init(colours: [UIColor(white: 0.08, alpha: 1), UIColor(white: 0.22, alpha: 1)], angle: 45)
             ], overlayImage: nil)
-        ], backgroundImage: nil,
-           backgroundOverlay: nil,
-           enableBlur: false),
-        
-        "soLastYear": Theme(colorViewBackgrounds: [
-            .init(baseColour: .black, linearGradients: [
-                .init(colours: [UIColor(red: 210/255, green: 135/255, blue: 244/255, alpha: 1), UIColor(red: 247/255, green: 107/255, blue: 28/255, alpha: 1)], angle: 47)
+        ], backgroundImage: nil, backgroundOverlay: UIColor(white: 0, alpha: 0.05), progressGradientColors: [UIColor(white: 0.9, alpha: 1), UIColor(white: 0.4, alpha: 1)], enableBlur: false),
+        "bloodMoon": Theme(colorViewBackgrounds: [
+            .init(baseColour: UIColor(red: 18/255, green: 2/255, blue: 8/255, alpha: 1), linearGradients: [
+                .init(colours: [UIColor(red: 80/255, green: 8/255, blue: 25/255, alpha: 1), UIColor(red: 185/255, green: 25/255, blue: 55/255, alpha: 1)], angle: 40)
             ], overlayImage: nil)
-        ], backgroundImage: nil, backgroundOverlay: nil, enableBlur: false),
-        
-        "azurLane": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-            backgroundImage: UIImage(named: "azurLane"),
-            backgroundCenter: CGPoint(x: 1510, y: 800),
-            backgroundOverlay: UIColor(white: 0, alpha: 0.3),
-            enableBlur: true,
-            copyrightString: "Neptune and Monarch (Azur Lane)\nWallpaper © 2019, Zolaida\nWallpaper used under CC BY-NC-ND 3.0 license\nOriginal wallpaper from DeviantArt"),
-        
-        "linus": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-            backgroundImage: UIImage(named: "Linus"),
-            backgroundCenter: CGPoint(x: 340, y: 340),
-            backgroundOverlay: UIColor(white: 0, alpha: 0.3),
-            enableBlur: true,
-            copyrightString: "lttstore.com"),
-        
-        "pokemon": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-            backgroundImage: UIImage(named: "pokemon"),
-            backgroundCenter: CGPoint(x: 720, y: 720),
-            backgroundOverlay: UIColor(white: 0, alpha: 0.3),
-            enableBlur: true,
-            copyrightString: "Misty (Pokemon)\nWallpaper © 2016, Zolaida\nWallpaper used under CC BY-NC-ND 3.0 license\nOriginal wallpaper from DeviantArt"),
-        
-        "overwatch": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-            backgroundImage: UIImage(named: "overwatch"),
-            backgroundCenter: CGPoint(x: 600, y: 480),
-            backgroundOverlay: UIColor(white: 1, alpha: 0.1),
-            enableBlur: true,
-            copyrightString: "D.va n' Lucio (Overwatch)\nWallpaper © 2017, raikoart\nWallpaper used under CC BY-NC-ND 3.0 license\nOriginal wallpaper from DeviantArt"),
-        
-        "league": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-            backgroundImage: UIImage(named: "league"),
-            backgroundCenter: CGPoint(x: 750, y: 540),
-            backgroundOverlay: UIColor(white: 0, alpha: 0.1),
-            enableBlur: true,
-            copyrightString: "Lux [Star Guardian] (League of Legends)\nWallpaper © 2016, Liang-Xing\nWallpaper used under CC BY-NC-ND 3.0 license\nOriginal wallpaper from DeviantArt"),
-        
-        "custom": Theme(
-            colorViewBackgrounds: [
-                .init(baseColour: .black, linearGradients: [
-                    .init(colours: [.black], angle: 0)
-                ], overlayImage: nil)
-            ],
-
-            backgroundImage: nil,
-            backgroundCenter: CGPoint(x: 0, y: 0),
-            backgroundOverlay: UIColor(white: 0, alpha: 0),
-            enableBlur: false),
-
-        "customColourTheme": Theme(colorViewBackgrounds: [
-            .init(baseColour: .black, linearGradients: [
-                .init(colours: [UIColor(red: 210/255, green: 135/255, blue: 244/255, alpha: 1), UIColor(red: 247/255, green: 107/255, blue: 28/255, alpha: 1)], angle: 47)
-            ], overlayImage: nil)
-        ], backgroundImage: nil, backgroundOverlay: nil, enableBlur: false)
+        ], backgroundImage: nil, backgroundOverlay: UIColor(white: 0, alpha: 0.12), progressGradientColors: [UIColor(red: 255/255, green: 70/255, blue: 80/255, alpha: 1), UIColor(red: 120/255, green: 10/255, blue: 35/255, alpha: 1)], enableBlur: true),
+        "custom": Theme(colorViewBackgrounds: [.init(baseColour: .black, linearGradients: [.init(colours: [.black], angle: 0)], overlayImage: nil)], backgroundImage: nil, backgroundCenter: .zero, backgroundOverlay: .clear, enableBlur: false),
+        "customColourTheme": Theme(colorViewBackgrounds: [.init(baseColour: .black, linearGradients: [.init(colours: [.black], angle: 0)], overlayImage: nil)], backgroundImage: nil, backgroundOverlay: nil, enableBlur: false)
     ]
     
     public var currentTheme: Theme {
-        let currentThemeName = UserDefaults.standard.string(forKey: "theme") ?? "default"
-        return themes[currentThemeName] ?? themes["default"]!
+        let currentThemeName = UserDefaults.standard.string(forKey: "theme") ?? "reiCyber"
+        return themes[currentThemeName] ?? themes["reiCyber"]!
     }
     
     public var customImage: UIImage? {
@@ -160,7 +79,7 @@ class ThemesManager {
     
     init() {
         if UserDefaults.standard.string(forKey: "theme") == nil {
-            UserDefaults.standard.set("default", forKey: "theme")
+            UserDefaults.standard.set("reiCyber", forKey: "theme")
         }
     }
 }

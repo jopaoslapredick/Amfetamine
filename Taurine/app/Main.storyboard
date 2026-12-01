@@ -34,6 +34,18 @@
                                 <subviews>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" verticalCompressionResistancePriority="751" image="Wordmark" translatesAutoresizingMaskIntoConstraints="NO" id="GFS-FH-Vl3">
                                         <rect key="frame" x="0.0" y="0.0" width="217" height="35"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.shadowOpacity">
+                                                <real key="value" value="0.35"/>
+                                            </userDefinedRuntimeAttribute>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.shadowRadius">
+                                                <real key="value" value="4"/>
+                                            </userDefinedRuntimeAttribute>
+                                            <userDefinedRuntimeAttribute type="size" keyPath="layer.shadowOffset">
+                                                <size key="value" width="0.0" height="2.0"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
                                     </imageView>
                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="gtK-yl-UEO">
                                         <rect key="frame" x="0.0" y="77" width="217" height="223"/>
@@ -859,7 +871,7 @@
                                                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="eTc-aN-t2P" userLabel="Hemlock (physpuppet)" customClass="ExploitSelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                         <rect key="frame" x="0.0" y="0.0" width="217" height="44"/>
                                                                         <subviews>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="hemlock (physpuppet)" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qeV-1l-IUr">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="hemlock (physpuppet)" textAlignment="natural" lineBreakMode="clip" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="YES" minimumFontSize="11" translatesAutoresizingMaskIntoConstraints="NO" id="qeV-1l-IUr">
                                                                                 <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                 <nil key="textColor"/>
@@ -990,7 +1002,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="MSq-ju-45o" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="0.0" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Default" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="L5k-Iv-LlQ">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Rei Cyber" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="L5k-Iv-LlQ">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1013,7 +1025,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="default"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="reiCyber"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1030,7 +1042,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="v78-tJ-CIQ" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="45" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Sugar Free" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="g6a-dq-uBB">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Midnight Acid" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="g6a-dq-uBB">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1053,7 +1065,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="sugarfree"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="midnightAcid"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1070,7 +1082,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="9qh-FR-hJk" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="90" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Mango Crazy" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="u1t-zd-2uL">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Obsidian" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="u1t-zd-2uL">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1093,7 +1105,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="mangoCrazy"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="obsidian"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1110,7 +1122,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="6aK-3B-ddB" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="135" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="So Last Year" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hRr-Ea-tbJ">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Blood Moon" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hRr-Ea-tbJ">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1133,7 +1145,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="soLastYear"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="bloodMoon"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1150,7 +1162,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="A5g-SO-OdH" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="180" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Azur Lane" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="A2I-I3-Zp4">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Obsidian" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="A2I-I3-Zp4">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1173,7 +1185,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="azurLane"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="obsidian"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1190,7 +1202,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="aiO-yH-tjv" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="225" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Pokémon" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="icA-o3-sxp">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Rei Cyber" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="icA-o3-sxp">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1213,7 +1225,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="pokemon"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="reiCyber"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1230,7 +1242,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="zzs-8u-t50" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="270" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Overwatch" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="4gj-5Y-GYf">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Midnight Acid" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="4gj-5Y-GYf">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1253,7 +1265,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="overwatch"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="midnightAcid"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1270,7 +1282,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="st4-HH-XCh" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="315" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="League of Legends" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="onj-6H-x2U">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Blood Moon" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="onj-6H-x2U">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1293,7 +1305,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="league"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="bloodMoon"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1310,7 +1322,7 @@
                                                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="XYV-gR-L6A" customClass="SelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="360" width="217" height="44"/>
                                                                                 <subviews>
-                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Tech Tips" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="7RQ-lI-Fyl">
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Obsidian" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="7RQ-lI-Fyl">
                                                                                         <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                         <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                         <nil key="textColor"/>
@@ -1333,7 +1345,7 @@
                                                                                 </constraints>
                                                                                 <userDefinedRuntimeAttributes>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="theme"/>
-                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="linus"/>
+                                                                                    <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="obsidian"/>
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ThemeChangeNotification"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                                 <connections>
@@ -1788,7 +1800,7 @@
                                                                     <constraint firstAttribute="height" constant="30" id="Jgq-Go-5ik"/>
                                                                 </constraints>
                                                             </imageView>
-                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="An update is available at taurine.app" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HSX-8w-slN">
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="An Amfetamine update is available" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HSX-8w-slN">
                                                                 <rect key="frame" x="34" y="0.0" width="244.5" height="30"/>
                                                                 <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
