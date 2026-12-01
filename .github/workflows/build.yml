@@ -15,7 +15,7 @@ jobs:
 
       - name: Fetch 14.5.1 kernelcaches via remotezip
         run: |
-          pip3 install --quiet remotezip requests || true
+          pip3 install --break-system-packages --quiet remotezip requests || true
           python3 - << 'PYEOF'
           import os, requests
           from remotezip import RemoteZip
