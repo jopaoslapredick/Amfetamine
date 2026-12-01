@@ -607,6 +607,21 @@
                                                                                     <userDefinedRuntimeAttribute type="string" keyPath="twitter" value="pattern_f_"/>
                                                                                 </userDefinedRuntimeAttributes>
                                                                             </view>
+                                                                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="AMF-Hemlock-Credit" userLabel="staturnzz / Amethyst">
+                                                                                <rect key="frame" x="0.0" y="360" width="217" height="44"/>
+                                                                                <subviews>
+                                                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="staturnzz / Amethyst — Hemlock" textAlignment="natural" lineBreakMode="tailTruncation" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="AMF-Hemlock-Label">
+                                                                                        <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                                                                        <nil key="textColor"/>
+                                                                                    </label>
+                                                                                </subviews>
+                                                                                <constraints>
+                                                                                    <constraint firstItem="AMF-Hemlock-Label" firstAttribute="leading" secondItem="AMF-Hemlock-Credit" secondAttribute="leading" constant="15" id="AMF-Hemlock-Lead"/>
+                                                                                    <constraint firstItem="AMF-Hemlock-Label" firstAttribute="centerY" secondItem="AMF-Hemlock-Credit" secondAttribute="centerY" id="AMF-Hemlock-Center"/>
+                                                                                    <constraint firstAttribute="trailing" secondItem="AMF-Hemlock-Label" secondAttribute="trailing" constant="15" id="AMF-Hemlock-Trail"/>
+                                                                                    <constraint firstAttribute="height" constant="44" id="AMF-Hemlock-Height"/>
+                                                                                </constraints>
+                                                                            </view>
                                                                         </subviews>
                                                                         <constraints>
                                                                             <constraint firstAttribute="width" constant="217" id="i8B-NT-Kzt"/>
@@ -841,10 +856,10 @@
                                                             <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="4na-Gx-R4l" userLabel="Exploits View" customClass="PanelStackView" customModule="Taurine" customModuleProvider="target">
                                                                 <rect key="frame" x="0.0" y="0.0" width="217" height="224"/>
                                                                 <subviews>
-                                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="eTc-aN-t2P" customClass="ExploitSelectionButton" customModule="Taurine" customModuleProvider="target">
+                                                                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="eTc-aN-t2P" userLabel="Hemlock (physpuppet)" customClass="ExploitSelectionButton" customModule="Taurine" customModuleProvider="target">
                                                                         <rect key="frame" x="0.0" y="0.0" width="217" height="44"/>
                                                                         <subviews>
-                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="cicuta_virosa" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qeV-1l-IUr">
+                                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="hemlock (physpuppet)" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="qeV-1l-IUr">
                                                                                 <rect key="frame" x="15" y="10" width="157.5" height="24"/>
                                                                                 <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
                                                                                 <nil key="textColor"/>
@@ -867,7 +882,7 @@
                                                                         </constraints>
                                                                         <userDefinedRuntimeAttributes>
                                                                             <userDefinedRuntimeAttribute type="string" keyPath="defaultsKey" value="exploit"/>
-                                                                            <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="cicutaVirosa"/>
+                                                                            <userDefinedRuntimeAttribute type="string" keyPath="defaultsValue" value="hemlock"/>
                                                                             <userDefinedRuntimeAttribute type="string" keyPath="notificationName" value="ExploitChangeNotification"/>
                                                                         </userDefinedRuntimeAttributes>
                                                                         <connections>
