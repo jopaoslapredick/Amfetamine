@@ -15,6 +15,8 @@ If you've ever tried jailbreaking an A12/A13 device on a SurrealRa1n iOS 14.5.1 
 
 ### Status
 Untested on bare metal yet (not sacrificing my daily driver's tether for this). Builds clean in CI — if you have a spare A12/A13 sitting on a 14.5.1 downgrade and are tired of `ERR_JAILBREAK`, grab the `.ipa` from Actions/Releases and drop `idevicesyslog` or panic logs in Issues.
+For questions
+Dm:pastesense_13174
 
 ### Credits
 - **Huge thanks to [staturnzz/amethyst](https://github.com/staturnzz/amethyst)** — for the core exploits (`Hemlock` / `puaf_physpuppet`) that actually make this work.
