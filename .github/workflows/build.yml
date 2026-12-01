@@ -21,8 +21,8 @@ jobs:
           from remotezip import RemoteZip
 
           targets = [
-              ("iPhone11,6", "18E212", "kernelcache.release.iphone11b", "Taurine/resources/kernelcaches/kc_iphone11b_18E212"),
-              ("iPhone12,5", "18E212", "kernelcache.release.iphone12b", "Taurine/resources/kernelcaches/kc_iphone12b_18E212"),
+              ("iPhone11,6", "18E212", "kernelcache.release.iphone11", "Taurine/resources/kernelcaches/kc_iphone11b_18E212"),
+              ("iPhone12,5", "18E212", "kernelcache.release.iphone12", "Taurine/resources/kernelcaches/kc_iphone12b_18E212"),
           ]
           os.makedirs("Taurine/resources/kernelcaches", exist_ok=True)
           for device, build, kc_name, out_path in targets:
@@ -34,7 +34,10 @@ jobs:
                   url = r["url"]
                   print(f"Fetching {kc_name} for {device}...")
                   with RemoteZip(url) as rz:
-                      data = rz.read(kc_name)
+                      match = next((n for n in rz.namelist() if n.startswith(kc_name)), None)
+                      if not match:
+                          raise FileNotFoundError(f"{kc_name} not in {rz.namelist()}")
+                      data = rz.read(match)
                       with open(out_path, "wb") as f:
                           f.write(data)
                   print(f"Saved {out_path} ({len(data)} bytes)")
