@@ -30,7 +30,7 @@ jobs:
                   print(f"{out_path} already present")
                   continue
               try:
-                  r = requests.get(f"https://ipsw.me{device}/{build}", timeout=15).json()
+                  r = requests.get(f"{"https"}://{"api.ipsw.me"}/v4/ipsw/{device}/{build}", timeout=15).json()
                   url = r["url"]
                   print(f"Fetching {kc_name} for {device}...")
                   with RemoteZip(url) as rz:
