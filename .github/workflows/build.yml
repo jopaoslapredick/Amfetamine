@@ -3,7 +3,11 @@ name: Build Amfetamine IPA
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -30,7 +34,7 @@ jobs:
                   print(f"{out_path} already present")
                   continue
               try:
-                  r = requests.get(f"{"https"}://{"api.ipsw.me"}/v4/ipsw/{device}/{build}", timeout=15).json()
+                  r = requests.get(f"https://api.ipsw.me/v4/ipsw/{device}/{build}", timeout=15).json()
                   url = r["url"]
                   print(f"Fetching {kc_name} for {device}...")
                   with RemoteZip(url) as rz:
@@ -59,21 +63,57 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Sign with ldid & Package Amfetamine.ipa
+        shell: bash
         run: |
+          set -euo pipefail
           brew install ldid || true
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
-          ENT_PATH=$(find . -name "Entitlements.plist" | head -n 1)
-          if [ -n "$ENT_PATH" ]; then
-            ldid -S"$ENT_PATH" "$APP_PATH"
-          else
-            ldid -S "$APP_PATH"
-          fi
+
+          PRODUCT_DIR="build/Build/Products/Release-iphoneos"
+          APP_PATH=$(find "$PRODUCT_DIR" -maxdepth 1 -type d -name "*.app" -print -quit)
+          test -n "$APP_PATH"
+          test "$(basename "$APP_PATH")" = "Amfetamine.app"
+          test -d "$APP_PATH"
+          test "$(find "$APP_PATH" -mindepth 1 -maxdepth 1 -print -quit)" != ""
+          test -f "$APP_PATH/Info.plist"
+
+          ENT_PATH="ctbypass/Entitlements.plist"
+          test -f "$ENT_PATH"
+          ldid -S"$ENT_PATH" "$APP_PATH"
+
+          sign_nested() {
+            local root="$1"
+            [ -d "$root" ] || return 0
+            find "$root" -type f \( \
+              -perm -111 -o \
+              -name "*.dylib" -o \
+              -name "*.framework" -o \
+              -name "*.appex" \
+            \) -print0 | while IFS= read -r -d '' binary; do
+              if file "$binary" | grep -qE 'Mach-O|current ar archive'; then
+                ldid -S"$ENT_PATH" "$binary"
+              fi
+            done
+          }
+          sign_nested "$APP_PATH/Frameworks"
+          sign_nested "$APP_PATH/PlugIns"
+
+          rm -rf Payload Amfetamine.ipa
           mkdir -p Payload
-          cp -r "$APP_PATH" Payload/
-          zip -qr Amfetamine.ipa Payload
+          cp -R "$APP_PATH" Payload/Amfetamine.app
+          test -d Payload/Amfetamine.app
+          test -f Payload/Amfetamine.app/Info.plist
+          zip -qry Amfetamine.ipa Payload/Amfetamine.app
+          unzip -l Amfetamine.ipa | grep "Payload/Amfetamine.app/Info.plist"
 
       - name: Upload Amfetamine.ipa artifact
         uses: actions/upload-artifact@v4
         with:
           name: Amfetamine-14.5.1
           path: Amfetamine.ipa
+
+      - name: Publish Amfetamine.ipa release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Amfetamine.ipa
+          generate_release_notes: true
