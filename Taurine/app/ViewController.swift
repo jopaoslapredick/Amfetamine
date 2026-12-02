@@ -286,7 +286,7 @@ class ViewController: UIViewController, ElectraUI {
                 var any_proc = UInt64(0)
                 
                 let selectedExploit = ExploitManager.shared.chosenExploit
-                traceStep("1. Starting exploit: \(selectedExploit.prefName)")
+                self.traceStep("1. Starting exploit: \(selectedExploit.prefName)")
                 NSLog("[Amfetamine] Jailbreak started; selected exploit: %@", selectedExploit.prefName)
                 switch selectedExploit {
                 case .cicutaVirosa:
