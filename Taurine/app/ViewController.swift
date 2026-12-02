@@ -7,14 +7,38 @@
 
 import UIKit
 import MachO.dyld
+import Darwin
 
 private weak var activeTraceController: ViewController?
+
+private func appendAmfetamineTrace(_ message: String) {
+    let path = URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Documents/amfetamine_trace.log")
+    let line = "\(Date().timeIntervalSince1970) \(message)\n"
+    guard let data = line.data(using: .utf8) else { return }
+    if !FileManager.default.fileExists(atPath: path.deletingLastPathComponent().path) {
+        try? FileManager.default.createDirectory(at: path.deletingLastPathComponent(), withIntermediateDirectories: true)
+    }
+    if !FileManager.default.fileExists(atPath: path.path) {
+        FileManager.default.createFile(atPath: path.path, contents: nil)
+    }
+    guard let handle = try? FileHandle(forWritingTo: path) else { return }
+    defer { try? handle.close() }
+    do {
+        try handle.seekToEnd()
+        try handle.write(contentsOf: data)
+        try handle.synchronize()
+    } catch {
+        return
+    }
+}
 
 @_cdecl("amfetamine_trace_callback")
 func amfetamineTraceCallback(_ step: UnsafePointer<CChar>?) {
     guard let step = step else { return }
-    activeTraceController?.displayTraceStep(String(cString: step))
-    usleep(150_000)
+    let message = String(cString: step)
+    appendAmfetamineTrace(message)
+    activeTraceController?.displayTraceStep(message)
+    usleep(400_000)
 }
 
 class ViewController: UIViewController, ElectraUI {
@@ -175,21 +199,17 @@ class ViewController: UIViewController, ElectraUI {
 
     fileprivate func displayTraceStep(_ msg: String) {
         NSLog("[Amfetamine] %@", msg)
-        if Thread.isMainThread {
-            jailbreakButton.setTitle(msg, for: .normal)
-            jailbreakButton.layoutIfNeeded()
-        } else {
-            DispatchQueue.main.sync {
-                self.jailbreakButton.setTitle(msg, for: .normal)
-                self.jailbreakButton.layoutIfNeeded()
-            }
+        DispatchQueue.main.async {
+            self.jailbreakButton.setTitle(msg, for: .normal)
+            self.jailbreakButton.layoutIfNeeded()
         }
     }
 
     func traceStep(_ msg: String) {
         msg.withCString { trace_log($0) }
+        appendAmfetamineTrace(msg)
         displayTraceStep(msg)
-        usleep(150_000)
+        usleep(400_000)
     }
 
     func showAlert(_ title: String, _ message: String, sync: Bool, callback: (() -> Void)? = nil, yesNo: Bool = false, noButtonText: String? = nil) {
