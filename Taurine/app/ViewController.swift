@@ -8,6 +8,15 @@
 import UIKit
 import MachO.dyld
 
+private weak var activeTraceController: ViewController?
+
+@_cdecl("amfetamine_trace_callback")
+func amfetamineTraceCallback(_ step: UnsafePointer<CChar>?) {
+    guard let step = step else { return }
+    activeTraceController?.displayTraceStep(String(cString: step))
+    usleep(150_000)
+}
+
 class ViewController: UIViewController, ElectraUI {
     
     var electra: Electra?
@@ -44,7 +53,9 @@ class ViewController: UIViewController, ElectraUI {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+        activeTraceController = self
+        trace_set_callback(amfetamineTraceCallback)
+
         //This will reset user defaults, used it a lot for testing
         /*
         if let bundleID = Bundle.main.bundleIdentifier {
@@ -161,7 +172,26 @@ class ViewController: UIViewController, ElectraUI {
             self.jailbreakButton.setTitle(title, for: .normal)
         }
     }
-    
+
+    fileprivate func displayTraceStep(_ msg: String) {
+        NSLog("[Amfetamine] %@", msg)
+        if Thread.isMainThread {
+            jailbreakButton.setTitle(msg, for: .normal)
+            jailbreakButton.layoutIfNeeded()
+        } else {
+            DispatchQueue.main.sync {
+                self.jailbreakButton.setTitle(msg, for: .normal)
+                self.jailbreakButton.layoutIfNeeded()
+            }
+        }
+    }
+
+    func traceStep(_ msg: String) {
+        msg.withCString { trace_log($0) }
+        displayTraceStep(msg)
+        usleep(150_000)
+    }
+
     func showAlert(_ title: String, _ message: String, sync: Bool, callback: (() -> Void)? = nil, yesNo: Bool = false, noButtonText: String? = nil) {
         let sem = DispatchSemaphore(value: 0)
         DispatchQueue.main.async {
@@ -256,6 +286,7 @@ class ViewController: UIViewController, ElectraUI {
                 var any_proc = UInt64(0)
                 
                 let selectedExploit = ExploitManager.shared.chosenExploit
+                traceStep("1. Starting exploit: \(selectedExploit.prefName)")
                 NSLog("[Amfetamine] Jailbreak started; selected exploit: %@", selectedExploit.prefName)
                 switch selectedExploit {
                 case .cicutaVirosa:
@@ -339,6 +370,8 @@ class ViewController: UIViewController, ElectraUI {
                 }
                 let electra = Electra(ui: self,
                                       any_proc: any_proc,
+                                      kernel_proc_hint: selectedExploit == .hemlock ? hemlock_kernel_proc() : 0,
+                                      kernel_slide_hint: selectedExploit == .hemlock ? hemlock_kernel_slide() : 0,
                                       enable_tweaks: enableTweaks,
                                       restore_rootfs: restoreRootFs,
                                       nonce: generator)
