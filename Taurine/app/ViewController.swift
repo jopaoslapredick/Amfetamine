@@ -26,7 +26,6 @@ private func appendAmfetamineTrace(_ message: String) {
     do {
         try handle.seekToEnd()
         try handle.write(contentsOf: data)
-        try handle.synchronize()
     } catch {
         return
     }
@@ -38,7 +37,6 @@ func amfetamineTraceCallback(_ step: UnsafePointer<CChar>?) {
     let message = String(cString: step)
     appendAmfetamineTrace(message)
     activeTraceController?.displayTraceStep(message)
-    usleep(400_000)
 }
 
 class ViewController: UIViewController, ElectraUI {
@@ -63,7 +61,14 @@ class ViewController: UIViewController, ElectraUI {
     @IBOutlet weak var themeCopyrightButton: UIButton!
 
     private let traceLabel = UILabel()
-    private var visibleTraceLines: [String] = []
+    private let stageLabel = UILabel()
+    private let titleLabel = UILabel()
+    private let deviceLabel = UILabel()
+    private let settingsCard = UIView()
+    private let tweaksControl = UISwitch()
+    private let rootFSControl = UISwitch()
+    private let gradientLayer = CAGradientLayer()
+    private let logButton = UIButton(type: .system)
 
     @IBOutlet weak var enableTweaksSwitch: UISwitch!
     @IBOutlet weak var restoreRootfsSwitch: UISwitch!
@@ -82,6 +87,7 @@ class ViewController: UIViewController, ElectraUI {
         super.viewDidLoad()
         activeTraceController = self
         trace_set_callback(amfetamineTraceCallback)
+        configureOdysseyInterface()
 
         //This will reset user defaults, used it a lot for testing
         /*
@@ -92,7 +98,6 @@ class ViewController: UIViewController, ElectraUI {
         
         currentView = switchesView
         nonceSetter.delegate = NonceManager.shared
-        configureTraceLabel()
 
         jailbreakButton?.setTitle("Jailbreak", for: .normal)
         
@@ -201,34 +206,197 @@ class ViewController: UIViewController, ElectraUI {
         }
     }
 
-    private func configureTraceLabel() {
-        traceLabel.translatesAutoresizingMaskIntoConstraints = false
-        traceLabel.numberOfLines = 3
-        traceLabel.textAlignment = .left
-        traceLabel.lineBreakMode = .byTruncatingTail
-        traceLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
-        traceLabel.textColor = .white
-        traceLabel.backgroundColor = UIColor.black.withAlphaComponent(0.45)
-        traceLabel.layer.cornerRadius = 8
-        traceLabel.layer.masksToBounds = true
-        traceLabel.text = ""
-        view.addSubview(traceLabel)
+    private func configureOdysseyInterface() {
+        [backgroundImage, backgroundOverlay, stackView, containerView, vibrancyView,
+         updateOdysseyView, scrollView, switchesView, themeCopyrightButton].forEach {
+            $0?.isHidden = true
+        }
+        view.backgroundColor = UIColor(red: 0.059, green: 0.071, blue: 0.133, alpha: 1)
+
+        gradientLayer.colors = [
+            UIColor(red: 0.059, green: 0.071, blue: 0.133, alpha: 1).cgColor,
+            UIColor(red: 0.114, green: 0.102, blue: 0.231, alpha: 1).cgColor,
+            UIColor(red: 0.176, green: 0.118, blue: 0.306, alpha: 1).cgColor
+        ]
+        gradientLayer.locations = [0, 0.52, 1]
+        gradientLayer.startPoint = CGPoint(x: 0, y: 0)
+        gradientLayer.endPoint = CGPoint(x: 1, y: 1)
+        view.layer.insertSublayer(gradientLayer, at: 0)
+
+        let gradientAnimation = CABasicAnimation(keyPath: "startPoint")
+        gradientAnimation.fromValue = CGPoint(x: 0, y: 0)
+        gradientAnimation.toValue = CGPoint(x: 0.35, y: 0.65)
+        gradientAnimation.duration = 14
+        gradientAnimation.autoreverses = true
+        gradientAnimation.repeatCount = .infinity
+        gradientLayer.add(gradientAnimation, forKey: "odysseyGradient")
+
+        titleLabel.text = "Amfetamine"
+        titleLabel.textColor = .white
+        titleLabel.font = UIFont.systemFont(ofSize: 36, weight: .bold)
+        titleLabel.textAlignment = .center
+
+        deviceLabel.text = deviceSummary()
+        deviceLabel.textColor = UIColor.white.withAlphaComponent(0.82)
+        deviceLabel.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .medium)
+        deviceLabel.textAlignment = .center
+        deviceLabel.numberOfLines = 1
+        deviceLabel.adjustsFontSizeToFitWidth = true
+
+        let deviceCard = glassCard()
+        deviceCard.addSubview(deviceLabel)
+        deviceLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            traceLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
-            traceLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
-            traceLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-            traceLabel.heightAnchor.constraint(equalToConstant: 72)
+            deviceLabel.leadingAnchor.constraint(equalTo: deviceCard.leadingAnchor, constant: 16),
+            deviceLabel.trailingAnchor.constraint(equalTo: deviceCard.trailingAnchor, constant: -16),
+            deviceLabel.topAnchor.constraint(equalTo: deviceCard.topAnchor, constant: 12),
+            deviceLabel.bottomAnchor.constraint(equalTo: deviceCard.bottomAnchor, constant: -12)
         ])
+
+        jailbreakButton.setTitle("Jailbreak", for: .normal)
+        jailbreakButton.setTitleColor(.white, for: .normal)
+        jailbreakButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        jailbreakButton.layer.cornerRadius = 28
+        jailbreakButton.layer.masksToBounds = false
+        jailbreakButton.layer.shadowColor = UIColor.black.cgColor
+        jailbreakButton.layer.shadowOpacity = 0.35
+        jailbreakButton.layer.shadowRadius = 18
+        jailbreakButton.layer.shadowOffset = CGSize(width: 0, height: 8)
+        jailbreakButton.setGradient(colors: [
+            UIColor(red: 0.42, green: 0.28, blue: 0.95, alpha: 1),
+            UIColor(red: 0.76, green: 0.32, blue: 0.92, alpha: 1)
+        ], delta: 0.12)
+
+        stageLabel.text = "Ready"
+        stageLabel.textColor = UIColor.white.withAlphaComponent(0.68)
+        stageLabel.font = UIFont.systemFont(ofSize: 13, weight: .medium)
+        stageLabel.textAlignment = .center
+        stageLabel.numberOfLines = 2
+
+        traceLabel.numberOfLines = 1
+        traceLabel.textColor = UIColor.white.withAlphaComponent(0.45)
+        traceLabel.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
+        traceLabel.textAlignment = .center
+        traceLabel.lineBreakMode = .byTruncatingTail
+
+        let tweaksLabel = settingLabel("Enable Tweaks")
+        let rootFSLabel = settingLabel("Restore RootFS")
+        settingsCard.backgroundColor = UIColor.white.withAlphaComponent(0.09)
+        settingsCard.layer.cornerRadius = 22
+        settingsCard.layer.borderWidth = 1
+        settingsCard.layer.borderColor = UIColor.white.withAlphaComponent(0.12).cgColor
+        settingsCard.addSubview(tweaksLabel)
+        settingsCard.addSubview(rootFSLabel)
+        settingsCard.addSubview(tweaksControl)
+        settingsCard.addSubview(rootFSControl)
+        settingsCard.addSubview(logButton)
+        [tweaksLabel, rootFSLabel, tweaksControl, rootFSControl, logButton].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        tweaksControl.isOn = true
+        rootFSControl.isOn = false
+        enableTweaksSwitch.isOn = true
+        restoreRootfsSwitch.isOn = false
+        logSwitch.isOn = false
+        logButton.setImage(UIImage(systemName: "terminal"), for: .normal)
+        logButton.tintColor = UIColor.white.withAlphaComponent(0.8)
+        logButton.addTarget(self, action: #selector(openTraceLog), for: .touchUpInside)
+        NSLayoutConstraint.activate([
+            tweaksLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
+            tweaksLabel.topAnchor.constraint(equalTo: settingsCard.topAnchor, constant: 14),
+            rootFSLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
+            rootFSLabel.topAnchor.constraint(equalTo: tweaksLabel.bottomAnchor, constant: 12),
+            tweaksControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -54),
+            tweaksControl.centerYAnchor.constraint(equalTo: tweaksLabel.centerYAnchor),
+            rootFSControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -54),
+            rootFSControl.centerYAnchor.constraint(equalTo: rootFSLabel.centerYAnchor),
+            logButton.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -14),
+            logButton.centerYAnchor.constraint(equalTo: settingsCard.centerYAnchor),
+            logButton.widthAnchor.constraint(equalToConstant: 32),
+            logButton.heightAnchor.constraint(equalToConstant: 32),
+            settingsCard.heightAnchor.constraint(equalToConstant: 104)
+        ])
+        rootFSControl.addTarget(self, action: #selector(restoreRootFSChanged), for: .valueChanged)
+
+        [titleLabel, deviceCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
+            view.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
+            titleLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 36),
+            deviceCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            deviceCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            deviceCard.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
+            jailbreakButton.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            jailbreakButton.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            jailbreakButton.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
+            stageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            stageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            stageLabel.topAnchor.constraint(equalTo: jailbreakButton.bottomAnchor, constant: 14),
+            traceLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            traceLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            traceLabel.topAnchor.constraint(equalTo: stageLabel.bottomAnchor, constant: 8),
+            traceLabel.heightAnchor.constraint(equalToConstant: 18),
+            settingsCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            settingsCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            settingsCard.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
+    }
+
+    private func glassCard() -> UIView {
+        let card = UIView()
+        card.backgroundColor = UIColor.white.withAlphaComponent(0.09)
+        card.layer.cornerRadius = 16
+        card.layer.borderWidth = 1
+        card.layer.borderColor = UIColor.white.withAlphaComponent(0.14).cgColor
+        return card
+    }
+
+    private func settingLabel(_ text: String) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.textColor = .white
+        label.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+        return label
+    }
+
+    private func deviceSummary() -> String {
+        var machine = utsname()
+        uname(&machine)
+        let machineName = withUnsafePointer(to: &machine.machine) {
+            $0.withMemoryRebound(to: CChar.self, capacity: 1) {
+                String(cString: $0)
+            }
+        }
+        let model = machineName.isEmpty ? UIDevice.current.model : machineName
+        let version = UIDevice.current.systemVersion
+        return "\(model) • iOS \(version) • arm64e"
+    }
+
+    @objc private func restoreRootFSChanged() {
+        restoreRootfsSwitch.isOn = rootFSControl.isOn
+        let color = rootFSControl.isOn ? UIColor.systemRed : UIColor(red: 0.42, green: 0.28, blue: 0.95, alpha: 1)
+        jailbreakButton.setGradient(colors: [color.withAlphaComponent(0.9), color.withAlphaComponent(0.65)], delta: 0.12)
+        stageLabel.text = rootFSControl.isOn ? "Restore RootFS enabled" : "Ready"
+    }
+
+    @objc private func openTraceLog() {
+        performSegue(withIdentifier: "logSegue", sender: logButton)
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        gradientLayer.frame = view.bounds
     }
 
     fileprivate func displayTraceStep(_ msg: String) {
         NSLog("[Amfetamine] %@", msg)
         DispatchQueue.main.async {
-            self.visibleTraceLines.append(msg)
-            if self.visibleTraceLines.count > 3 {
-                self.visibleTraceLines.removeFirst(self.visibleTraceLines.count - 3)
-            }
-            self.traceLabel.text = self.visibleTraceLines.joined(separator: "\n")
+            self.stageLabel.text = msg
+            self.traceLabel.text = msg
             self.traceLabel.isHidden = false
             self.traceLabel.setNeedsLayout()
             self.traceLabel.layoutIfNeeded()
@@ -239,7 +407,6 @@ class ViewController: UIViewController, ElectraUI {
         msg.withCString { trace_log($0) }
         appendAmfetamineTrace(msg)
         displayTraceStep(msg)
-        usleep(400_000)
     }
 
     func showAlert(_ title: String, _ message: String, sync: Bool, callback: (() -> Void)? = nil, yesNo: Bool = false, noButtonText: String? = nil) {
@@ -283,9 +450,11 @@ class ViewController: UIViewController, ElectraUI {
                 self.containerView.alpha = 0.5
             }
         }
-        self.jailbreakButton.setTitle("Running Exploit.. 1/3", for: .normal)
+        self.jailbreakButton.setTitle("Exploiting Kernel...", for: .normal)
         self.jailbreakButton.setProgress(0.33, animated: true)
         
+        enableTweaksSwitch.isOn = tweaksControl.isOn
+        restoreRootfsSwitch.isOn = rootFSControl.isOn
         let enableTweaks = self.enableTweaksSwitch.isOn
         let restoreRootFs = self.restoreRootfsSwitch.isOn
         let generator = NonceManager.shared.currentValue
@@ -294,30 +463,30 @@ class ViewController: UIViewController, ElectraUI {
         #else
         let simulateJailbreak = false
         #endif
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
             DispatchQueue.global(qos: .userInteractive).async {
                 usleep(500 * 1000)
-                
+
                 if simulateJailbreak {
                     sleep(1)
                     DispatchQueue.main.async {
-                        self.jailbreakButton.setTitle("Jailbreaking.. 2/3", for: .normal)
+                        self.jailbreakButton.setTitle("Bypassing PPL...", for: .normal)
                         self.jailbreakButton.setProgress(0.4, animated: true)
                     }
                     var outStream = StandardOutputStream.shared
                     var errStream = StandardErrorOutputStream.shared
                     print("Testing log", to: &outStream)
                     print("Testing stderr", to: &errStream)
-                    
+
                     sleep(2)
                     DispatchQueue.main.async {
-                        self.jailbreakButton.setTitle("Jailbreaking.. 3/3", for: .normal)
+                        self.jailbreakButton.setTitle("Remounting RootFS...", for: .normal)
                         self.jailbreakButton.setProgress(0.8, animated: true)
                     }
                     print("Testing log2", to: &outStream)
                     print("Testing stderr2", to: &errStream)
-                    
+
                     sleep(1)
                     DispatchQueue.main.async {
                         self.jailbreakButton.setTitle("Jailbroken", for: .normal)
@@ -325,16 +494,16 @@ class ViewController: UIViewController, ElectraUI {
                     }
                     print("Testing log3", to: &outStream)
                     print("Testing stderr3", to: &errStream)
-                    
+
                     self.showAlert("Test alert", "Testing an alert message", sync: true)
                     print("Alert done")
-                    
+
                     return
                 }
-                
+
                 var hasKernelRw = false
                 var any_proc = UInt64(0)
-                
+
                 let selectedExploit = ExploitManager.shared.chosenExploit
                 self.traceStep("1. Starting exploit: \(selectedExploit.prefName)")
                 NSLog("[Amfetamine] Jailbreak started; selected exploit: %@", selectedExploit.prefName)
@@ -403,6 +572,7 @@ class ViewController: UIViewController, ElectraUI {
                 guard hasKernelRw else {
                     NSLog("[Amfetamine] Jailbreak stopped: no kernel read/write primitive")
                     DispatchQueue.main.async {
+                        self.stageLabel.text = "Kernel exploit failed"
                         self.jailbreakButton.setTitle("Exploit Failed", for: .normal)
                         self.jailbreakButton.setProgress(0, animated: true)
                         self.jailbreakButton.isEnabled = true
@@ -415,7 +585,7 @@ class ViewController: UIViewController, ElectraUI {
 
                 NSLog("[Amfetamine] Kernel read/write ready; starting post-exploit")
                 DispatchQueue.main.async {
-                    self.jailbreakButton.setTitle("Please Wait... 2/3", for: .normal)
+                    self.jailbreakButton.setTitle("Bypassing PPL...", for: .normal)
                     self.jailbreakButton.setProgress(0.66, animated: true)
                 }
                 let electra = Electra(ui: self,
@@ -431,6 +601,7 @@ class ViewController: UIViewController, ElectraUI {
                 NSLog("[Amfetamine] Electra post-exploit finished with status: %@", String(describing: err))
 
                 DispatchQueue.main.async {
+                    self.stageLabel.text = err == .ERR_NOERR ? "Ready for use" : "Post-exploit failed"
                     self.jailbreakButton.setProgress(err == .ERR_NOERR ? 1.0 : 0, animated: true)
                     if err != .ERR_NOERR {
                         self.jailbreakButton.setTitle("Jailbreak Failed", for: .normal)
@@ -445,7 +616,7 @@ class ViewController: UIViewController, ElectraUI {
             }
         }
     }
-    
+
     func popCurrentView(animated: Bool) {
         guard let currentView = currentView,
             !currentView.isRootView else {
@@ -484,6 +655,10 @@ class ViewController: UIViewController, ElectraUI {
         self.popClosure = nil
     }
     
+    @IBAction func showPanelWithButton(_ button: PanelButton) {
+        showPanel(button: button)
+    }
+
     @IBAction func showPanel(button: PanelButton) {
         let userInteractionEnabled = scrollView.isUserInteractionEnabled
         scrollView.isUserInteractionEnabled = false
