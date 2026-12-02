@@ -61,7 +61,10 @@ class ViewController: UIViewController, ElectraUI {
     @IBOutlet weak var switchesView: PanelStackView!
     
     @IBOutlet weak var themeCopyrightButton: UIButton!
-    
+
+    private let traceLabel = UILabel()
+    private var visibleTraceLines: [String] = []
+
     @IBOutlet weak var enableTweaksSwitch: UISwitch!
     @IBOutlet weak var restoreRootfsSwitch: UISwitch!
     @IBOutlet weak var logSwitch: UISwitch!
@@ -89,7 +92,8 @@ class ViewController: UIViewController, ElectraUI {
         
         currentView = switchesView
         nonceSetter.delegate = NonceManager.shared
-        
+        configureTraceLabel()
+
         jailbreakButton?.setTitle("Jailbreak", for: .normal)
         
         if ExploitManager.shared.chosenExploit == .nullExploit {
@@ -197,11 +201,37 @@ class ViewController: UIViewController, ElectraUI {
         }
     }
 
+    private func configureTraceLabel() {
+        traceLabel.translatesAutoresizingMaskIntoConstraints = false
+        traceLabel.numberOfLines = 3
+        traceLabel.textAlignment = .left
+        traceLabel.lineBreakMode = .byTruncatingTail
+        traceLabel.font = UIFont.systemFont(ofSize: 18, weight: .bold)
+        traceLabel.textColor = .white
+        traceLabel.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        traceLabel.layer.cornerRadius = 8
+        traceLabel.layer.masksToBounds = true
+        traceLabel.text = ""
+        view.addSubview(traceLabel)
+        NSLayoutConstraint.activate([
+            traceLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            traceLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -12),
+            traceLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            traceLabel.heightAnchor.constraint(equalToConstant: 72)
+        ])
+    }
+
     fileprivate func displayTraceStep(_ msg: String) {
         NSLog("[Amfetamine] %@", msg)
         DispatchQueue.main.async {
-            self.jailbreakButton.setTitle(msg, for: .normal)
-            self.jailbreakButton.layoutIfNeeded()
+            self.visibleTraceLines.append(msg)
+            if self.visibleTraceLines.count > 3 {
+                self.visibleTraceLines.removeFirst(self.visibleTraceLines.count - 3)
+            }
+            self.traceLabel.text = self.visibleTraceLines.joined(separator: "\n")
+            self.traceLabel.isHidden = false
+            self.traceLabel.setNeedsLayout()
+            self.traceLabel.layoutIfNeeded()
         }
     }
 
