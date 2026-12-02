@@ -25,6 +25,7 @@
 		<string>AppleMobileApNonceUserClient</string>
 		<string>AppleSEPUserClient</string>
 		<string>AppleSEPManager</string>
+		<string>IOSurfaceRootUserClient</string>
 	</array>
 </dict>
 </plist>
