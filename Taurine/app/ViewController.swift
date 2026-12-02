@@ -255,67 +255,84 @@ class ViewController: UIViewController, ElectraUI {
                 var hasKernelRw = false
                 var any_proc = UInt64(0)
                 
-                switch ExploitManager.shared.chosenExploit {
+                let selectedExploit = ExploitManager.shared.chosenExploit
+                NSLog("[Amfetamine] Jailbreak started; selected exploit: %@", selectedExploit.prefName)
+                switch selectedExploit {
                 case .cicutaVirosa:
-                    print("Selecting cicuta_virosa for iOS 14.0 - 14.3")
-                    if cicuta_virosa() == 0 {
-                        any_proc = our_proc_kAddr
-                        hasKernelRw = true
-                    }
+                    NSLog("[Amfetamine] Starting cicuta_virosa")
+                    let ret = cicuta_virosa()
+                    hasKernelRw = ret == 0
+                    if hasKernelRw { any_proc = our_proc_kAddr }
                 case .hemlock:
-                    print("Selecting Hemlock [physpuppet] for iOS 14.0 - 14.5.1")
+                    NSLog("[Amfetamine] Starting Hemlock")
                     LogStream.shared.pause()
                     let ret = hemlock_start_krw()
                     LogStream.shared.resume()
                     if ret == 0 {
-                        print("Successfully exploited kernel with Hemlock!")
+                        NSLog("[Amfetamine] Hemlock returned success")
                         any_proc = hemlock_self_proc()
                         hasKernelRw = any_proc != 0 && isKernRwReady()
                         if !hasKernelRw {
+                            NSLog("[Amfetamine] Hemlock primitive initialization incomplete; cleaning up before KFD fallback")
                             hemlock_abort_krw()
                         }
+                    } else {
+                        NSLog("[Amfetamine] Hemlock failed with status %d", ret)
                     }
                     if !hasKernelRw {
-                        print("Hemlock failed; falling back to kfd [physpuppet]")
+                        NSLog("[Amfetamine] Falling back to KFD physpuppet")
                         LogStream.shared.pause()
                         let fallback = do_kopen(0x800, 0x0, 0x2, 0x2)
                         LogStream.shared.resume()
                         if fallback != 0 {
                             any_proc = our_proc_kAddr
                             hasKernelRw = true
+                            NSLog("[Amfetamine] KFD physpuppet fallback succeeded")
+                        } else {
+                            NSLog("[Amfetamine] KFD physpuppet fallback failed")
                         }
                     }
                 case .kfdPhysPuppet:
-                    print("Selecting kfd [physpuppet] for iOS 14.0 - 14.8.1")
+                    NSLog("[Amfetamine] Starting KFD physpuppet")
                     LogStream.shared.pause()
                     let ret = do_kopen(0x800, 0x0, 0x2, 0x2)
                     LogStream.shared.resume()
-                    if ret != 0 {
-                        print("Successfully exploited kernel!");
+                    hasKernelRw = ret != 0
+                    if hasKernelRw {
+                        NSLog("[Amfetamine] KFD physpuppet succeeded")
                         any_proc = our_proc_kAddr
-                        hasKernelRw = true
+                    } else {
+                        NSLog("[Amfetamine] KFD physpuppet failed")
                     }
                 case .kfdSmith:
-                    print("Selecting kfd [smith] for iOS 14.0 - 14.8.1")
+                    NSLog("[Amfetamine] Starting KFD smith")
                     LogStream.shared.pause()
                     let ret = do_kopen(0x800, 0x1, 0x2, 0x2)
                     LogStream.shared.resume()
-                    if ret != 0 {
-                        print("Successfully exploited kernel!");
+                    hasKernelRw = ret != 0
+                    if hasKernelRw {
+                        NSLog("[Amfetamine] KFD smith succeeded")
                         any_proc = our_proc_kAddr
-                        hasKernelRw = true
+                    } else {
+                        NSLog("[Amfetamine] KFD smith failed")
                     }
                 default:
-                    fatalError("Unable to get kernel r/w")
+                    NSLog("[Amfetamine] Unsupported exploit selection: %@", selectedExploit.prefName)
                 }
                 guard hasKernelRw else {
+                    NSLog("[Amfetamine] Jailbreak stopped: no kernel read/write primitive")
                     DispatchQueue.main.async {
-                        self.jailbreakButton.setTitle("Error: Exploit Failed", for: .normal)
+                        self.jailbreakButton.setTitle("Exploit Failed", for: .normal)
                         self.jailbreakButton.setProgress(0, animated: true)
+                        self.jailbreakButton.isEnabled = true
+                        self.containerView.isUserInteractionEnabled = true
+                        UIApplication.shared.isIdleTimerDisabled = false
+                        self.showAlert("Jailbreak Failed", "The selected exploit and fallback could not obtain kernel access. Check the device log for details.", sync: false)
                     }
                     return
                 }
-                
+
+                NSLog("[Amfetamine] Kernel read/write ready; starting post-exploit")
                 DispatchQueue.main.async {
                     self.jailbreakButton.setTitle("Please Wait... 2/3", for: .normal)
                     self.jailbreakButton.setProgress(0.66, animated: true)
@@ -326,16 +343,20 @@ class ViewController: UIViewController, ElectraUI {
                                       restore_rootfs: restoreRootFs,
                                       nonce: generator)
                 self.electra = electra
+                NSLog("[Amfetamine] Entering Electra post-exploit")
                 let err = electra.jailbreak()
-                
+                NSLog("[Amfetamine] Electra post-exploit finished with status: %@", String(describing: err))
+
                 DispatchQueue.main.async {
-                    self.jailbreakButton.setProgress(1.0, animated: true)
+                    self.jailbreakButton.setProgress(err == .ERR_NOERR ? 1.0 : 0, animated: true)
                     if err != .ERR_NOERR {
-                        self.showAlert("Oh no", "\(String(describing: err))", sync: false, callback: {
-                            UIApplication.shared.beginBackgroundTask {
-                                print("odd. this should never be called.")
-                            }
-                        })
+                        self.jailbreakButton.setTitle("Jailbreak Failed", for: .normal)
+                        self.jailbreakButton.isEnabled = true
+                        self.containerView.isUserInteractionEnabled = true
+                        UIApplication.shared.isIdleTimerDisabled = false
+                        self.showAlert("Jailbreak Failed", "\(String(describing: err))", sync: false)
+                    } else {
+                        self.jailbreakButton.setTitle("Jailbroken", for: .normal)
                     }
                 }
             }
@@ -417,10 +438,11 @@ class ViewController: UIViewController, ElectraUI {
             if let key = dict["default"] as? String {
                 activeColourDefault = key
             } else {
-                fatalError("Set a key for the colour picker")
+                NSLog("[Amfetamine] Colour picker notification did not include a default key")
+                return
             }
         }
-        navigationController!.present(colorPickerViewController, animated: true)
+        navigationController?.present(colorPickerViewController, animated: true)
     }
 }
 
@@ -444,7 +466,9 @@ extension ViewController: UIScrollViewDelegate {
         }
         while view.frame.minX != self.scrollView.contentOffset.x {
             guard view.frame.minX > self.scrollView.contentOffset.x else {
-                fatalError("User dragged the other way???")
+                NSLog("[Amfetamine] Ignoring unexpected scroll position")
+                self.resetPopTimer()
+                return
             }
             popCount += 1
             view = view.parentView
