@@ -655,9 +655,6 @@ class ViewController: UIViewController, ElectraUI {
         self.popClosure = nil
     }
     
-    @IBAction func showPanelWithButton(_ button: PanelButton) {
-        showPanel(button: button)
-    }
 
     @IBAction func showPanel(button: PanelButton) {
         let userInteractionEnabled = scrollView.isUserInteractionEnabled
