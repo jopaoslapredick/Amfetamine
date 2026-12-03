@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Amfetamine — semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 and libhooker.">
+  <title>Amfetamine — iOS 14 Jailbreak</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #000000;
+      --card: #0a0a0c;
+      --card-raised: #0d0d0f;
+      --line: #222225;
+      --line-soft: #18181b;
+      --text: #f5f5f7;
+      --muted: #8e8e93;
+      --subtle: #5d5d63;
+      --green: #30d158;
+      --red: #ff453a;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    .wrap { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
+    .mono { font-family: "SF Mono", Menlo, monospace; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(34, 34, 37, .82);
+      background: rgba(0, 0, 0, .9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .nav-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { font-size: 19px; font-weight: 700; letter-spacing: -.03em; }
+    .nav-links { display: flex; align-items: center; gap: 26px; color: var(--muted); font-size: 14px; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-discord {
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text) !important;
+      background: var(--card);
+    }
+
+    .hero { padding: 112px 0 96px; }
+    .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; align-items: center; gap: 76px; }
+    .eyebrow, .section-kicker {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .status { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(48, 209, 88, .7); }
+    h1 { margin: 20px 0 17px; font-size: clamp(52px, 8vw, 94px); line-height: .96; letter-spacing: -.075em; }
+    .lead { max-width: 650px; margin: 0; color: var(--muted); font-size: clamp(17px, 2vw, 20px); line-height: 1.55; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+    .button {
+      display: inline-flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 19px;
+      cursor: pointer;
+      font-weight: 650;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { border-color: #fff; background: #fff; color: #000; }
+    .button-primary:hover { background: #e8e8eb; }
+    .button-dark { background: var(--card); color: var(--text); }
+    .button-dark:hover { border-color: #55555b; }
+    .download-meta { display: block; margin-top: 3px; color: #5d5d63; font-family: "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 500; }
+
+    .terminal {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+    }
+    .terminal-head { display: flex; align-items: center; gap: 8px; padding: 15px 17px; border-bottom: 1px solid var(--line); color: var(--muted); font: 11px "SF Mono", Menlo, monospace; }
+    .terminal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .terminal-body { min-height: 284px; padding: 22px 20px; font: 12px/2 "SF Mono", Menlo, monospace; color: #d1d1d6; }
+    .terminal-line { opacity: 0; transform: translateY(5px); animation: reveal .35s ease forwards; }
+    .terminal-line:nth-child(2) { animation-delay: .22s; }
+    .terminal-line:nth-child(3) { animation-delay: .44s; }
+    .terminal-line:nth-child(4) { animation-delay: .66s; }
+    .terminal-line:nth-child(5) { animation-delay: .88s; }
+    .terminal-line::before { content: "> "; color: var(--subtle); }
+    .terminal-line.accent { color: var(--green); }
+    @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+
+    section { padding: 86px 0; border-top: 1px solid var(--line-soft); }
+    h2 { margin: 10px 0 14px; font-size: clamp(31px, 5vw, 48px); letter-spacing: -.055em; line-height: 1.05; }
+    .section-intro { max-width: 600px; color: var(--muted); }
+    .feature-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; margin-top: 34px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 28px; }
+    .card-raised { background: var(--card-raised); }
+    .card h3 { margin: 0 0 11px; font-size: 19px; letter-spacing: -.025em; }
+    .card p { margin: 0; color: var(--muted); }
+    .specs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 23px; }
+    .spec { padding-top: 14px; border-top: 1px solid var(--line); }
+    .spec-label { display: block; margin-bottom: 5px; color: var(--subtle); font: 10px "SF Mono", Menlo, monospace; text-transform: uppercase; }
+    .spec-value { font-size: 14px; }
+    .feature-list { display: grid; gap: 18px; margin: 4px 0 0; padding: 0; list-style: none; }
+    .feature-list li { padding-left: 22px; color: var(--muted); position: relative; }
+    .feature-list li::before { content: ""; position: absolute; left: 0; top: .65em; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    code { padding: 2px 5px; border: 1px solid var(--line); border-radius: 4px; background: #111114; color: #d1d1d6; font: .88em "SF Mono", Menlo, monospace; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; counter-reset: step; }
+    .step { counter-increment: step; min-height: 190px; }
+    .step-number { display: block; margin-bottom: 30px; color: var(--subtle); font: 12px "SF Mono", Menlo, monospace; }
+    .step-number::before { content: "0" counter(step); }
+    .step-number { font-size: 0; }
+    .step-number::before { font-size: 12px; }
+    .step h3 { margin-bottom: 9px; }
+
+    .contact { display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+    .contact p { max-width: 650px; }
+    .copy-button { flex: 0 0 auto; }
+    .copy-button.copied { border-color: var(--green); color: var(--green); }
+    footer { padding: 45px 0 55px; border-top: 1px solid var(--line-soft); color: var(--muted); font-size: 13px; }
+    .credits { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; }
+    .credits p { margin: 0; max-width: 760px; }
+    footer a { color: var(--text); text-decoration: underline; text-decoration-color: var(--subtle); text-underline-offset: 3px; }
+    .error-note { display: none; margin-top: 10px; color: var(--red); font: 11px "SF Mono", Menlo, monospace; }
+
+    @media (max-width: 820px) {
+      .wrap { width: min(calc(100% - 32px), var(--max)); }
+      .nav-inner { min-height: 62px; }
+      .nav-links { gap: 14px; }
+      .nav-links a:not(.nav-discord) { display: none; }
+      .hero { padding: 76px 0 66px; }
+      .hero-grid, .feature-grid { grid-template-columns: 1fr; gap: 38px; }
+      section { padding: 65px 0; }
+      .steps { grid-template-columns: 1fr; }
+      .step { min-height: auto; }
+      .step-number { margin-bottom: 18px; }
+      .contact { align-items: flex-start; flex-direction: column; }
+      .copy-button { width: 100%; }
+    }
+    @media (max-width: 420px) {
+      .specs { grid-template-columns: 1fr; }
+      .card { padding: 22px; }
+      .actions { align-items: stretch; flex-direction: column; }
+      .actions .button { width: 100%; }
+      .terminal-body { min-height: 250px; padding: 18px 14px; font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="Amfetamine home">Amfetamine</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#compatibility">Compatibility</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/jopaoslapredick/Amfetamine" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-discord" href="#contact">Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="status"><span class="status-dot" aria-hidden="true"></span><span>Latest Release • Verified on iOS 14.5.1 (A13)</span></div>
+          <h1>Amfetamine</h1>
+          <p class="lead">Semi-tethered iOS 14 jailbreak powered by Hemlock, Fugu14 &amp; libhooker — engineered for offline tethered downgrades (SurrealRa1n).</p>
+          <div class="actions">
+            <a id="downloadButton" class="button button-primary" href="https://github.com/jopaoslapredick/Amfetamine/releases/latest">
+              <span>Download Amfetamine.ipa<span id="downloadMeta" class="download-meta">Latest release</span></span>
+            </a>
+            <a class="button button-dark" href="https://github.com/jopaoslapredick/Amfetamine" target="_blank" rel="noopener">View on GitHub</a>
+          </div>
+          <p id="releaseError" class="error-note">Release metadata is temporarily unavailable. GitHub Releases remains available.</p>
+        </div>
+        <div class="terminal" aria-label="Amfetamine console preview">
+          <div class="terminal-head"><span class="terminal-dot" aria-hidden="true"></span><span>AMFETAMINE / CONSOLE</span></div>
+          <div class="terminal-body" aria-live="polite">
+            <div class="terminal-line">[Amfetamine] Initializing profile</div>
+            <div class="terminal-line">Hemlock PUAF -&gt; Fugu14 PPL</div>
+            <div class="terminal-line">IOSurfaceRootUserClient / selector 33</div>
+            <div class="terminal-line">Procursus + Sileo</div>
+            <div class="terminal-line accent">Jailbreak ready</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compatibility">
+      <div class="wrap">
+        <span class="section-kicker">Compatibility &amp; Features</span>
+        <h2>Built for a precise<br>hardware profile.</h2>
+        <p class="section-intro">The confirmed release targets the A13 profile below, with the surrounding device families documented as active profile work.</p>
+        <div class="feature-grid">
+          <article class="card card-raised">
+            <h3>Confirmed hardware</h3>
+            <p>Validated on the iPhone 11 Pro Max and its tethered downgrade workflow.</p>
+            <div class="specs">
+              <div class="spec"><span class="spec-label">Model</span><span class="spec-value">iPhone 11 Pro Max · iPhone12,5</span></div>
+              <div class="spec"><span class="spec-label">SoC</span><span class="spec-value">A13 Bionic · t8030</span></div>
+              <div class="spec"><span class="spec-label">OS</span><span class="spec-value">iOS 14.5.1 · 18E212</span></div>
+              <div class="spec"><span class="spec-label">Boot path</span><span class="spec-value">SurrealRa1n tethered rollback</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>What sets it apart</h3>
+            <ul class="feature-list">
+              <li>Offline <code>kernelcache</code> loading where a verified resource is available.</li>
+              <li><code>IOSurfaceRootUserClient</code> access with selector 33 diagnostics.</li>
+              <li>PUAF rollback protection through <code>pages_are_dangling</code>.</li>
+              <li>Built-in logs and diagnostic export for reproducible bug reports.</li>
+              <li>Profiles being prepared for A12–A14 across iOS 14.0–14.8.1.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <span class="section-kicker">Install</span>
+        <h2>Three steps to boot.</h2>
+        <p class="section-intro">Keep the device workflow simple: install the signed package, boot the downgrade environment, then run Amfetamine.</p>
+        <div class="steps">
+          <article class="card step"><span class="step-number"></span><h3>Download IPA</h3><p>Get the fresh release from this page or directly from GitHub Releases.</p></article>
+          <article class="card step"><span class="step-number"></span><h3>Sideload via TrollStore</h3><p>Install the <code>.ipa</code> through TrollStore. The package is signed through <code>ctbypass</code>.</p></article>
+          <article class="card step"><span class="step-number"></span><h3>Just Boot &amp; Jailbreak</h3><p>Boot with SurrealRa1n using <code>Just Boot</code>, then press <strong>Jailbreak</strong> in Amfetamine.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="card contact">
+          <div>
+            <span class="section-kicker">Bug Reports &amp; Contact</span>
+            <h2>Help make the next profile safer.</h2>
+            <p>Testing another device? Export the diagnostic logs from Amfetamine and contact <strong>doublejumpexploit</strong> on Discord with your device model, iOS build and a clear description of the failure.</p>
+          </div>
+          <button id="copyDiscord" class="button button-dark copy-button" type="button">Copy doublejumpexploit</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap credits">
+      <p>Thanks to <strong>staturnz</strong> (Amethyst &amp; Hemlock), the <strong>Taurine / Odyssey Team</strong>, <strong>Linus Henze</strong> (Fugu14), <strong>Felix Poulsen</strong> (KFD), and <strong>SurrealRa1n</strong>.</p>
+      <a href="https://github.com/jopaoslapredick/Amfetamine/blob/main/LICENSE" target="_blank" rel="noopener">BSD-4-Clause license</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const releaseApi = 'https://api.github.com/repos/jopaoslapredick/Amfetamine/releases/latest';
+      const releaseFallback = 'https://github.com/jopaoslapredick/Amfetamine/releases/latest';
+      const downloadButton = document.getElementById('downloadButton');
+      const downloadMeta = document.getElementById('downloadMeta');
+      const releaseError = document.getElementById('releaseError');
+      const copyButton = document.getElementById('copyDiscord');
+
+      const formatSize = bytes => {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '';
+        return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+      };
+      const formatDate = value => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+      };
+
+      fetch(releaseApi, { headers: { Accept: 'application/vnd.github+json' } })
+        .then(response => {
+          if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+          return response.json();
+        })
+        .then(release => {
+          const asset = Array.isArray(release.assets) ? release.assets[0] : null;
+          downloadButton.href = asset && asset.browser_download_url ? asset.browser_download_url : (release.html_url || releaseFallback);
+          const details = [release.tag_name, asset && formatSize(asset.size), formatDate(release.published_at)].filter(Boolean);
+          downloadMeta.textContent = details.join(' · ') || 'Latest release';
+        })
+        .catch(() => {
+          downloadButton.href = releaseFallback;
+          downloadMeta.textContent = 'View latest release on GitHub';
+          releaseError.style.display = 'block';
+        });
+
+      copyButton.addEventListener('click', async () => {
+        const value = 'doublejumpexploit';
+        try {
+          await navigator.clipboard.writeText(value);
+        } catch (_) {
+          const input = document.createElement('textarea');
+          input.value = value;
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          document.execCommand('copy');
+          input.remove();
+        }
+        copyButton.textContent = 'Copied!';
+        copyButton.classList.add('copied');
+        window.setTimeout(() => {
+          copyButton.textContent = 'Copy doublejumpexploit';
+          copyButton.classList.remove('copied');
+        }, 2200);
+      });
+    })();
+  </script>
+</body>
+</html>

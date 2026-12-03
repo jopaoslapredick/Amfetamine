@@ -456,7 +456,7 @@ class ViewController: UIViewController, ElectraUI {
     }
 
     @objc private func openSettings() {
-        let alert = UIAlertController(title: "Settings", message: "Amfetamine v3.0.0\nDeveloper: \(developerDiscordHandle)", preferredStyle: .actionSheet)
+        let alert = UIAlertController(title: "Settings", message: "Amfetamine v3.0.1\nDeveloper: \(developerDiscordHandle)", preferredStyle: .actionSheet)
         let consoleTitle = UserDefaults.standard.bool(forKey: "amfetamine_show_console") ? "Hide Console Logs" : "Show Console Logs"
         alert.addAction(UIAlertAction(title: consoleTitle, style: .default) { _ in
             let shown = !UserDefaults.standard.bool(forKey: "amfetamine_show_console")
@@ -483,7 +483,7 @@ class ViewController: UIViewController, ElectraUI {
         let machine = deviceSummary()
         let lastStage = stageLabel.text ?? "Unknown"
         let log = consoleLines.joined(separator: "\n")
-        let text = "Amfetamine v3.0.0\nDevice: \(machine)\nLast stage: \(lastStage)\n\nFull log:\n\(log)\n"
+        let text = "Amfetamine v3.0.1\nDevice: \(machine)\nLast stage: \(lastStage)\n\nFull log:\n\(log)\n"
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
             return url
