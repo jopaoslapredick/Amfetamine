@@ -270,6 +270,7 @@ class ViewController: UIViewController, ElectraUI {
 
         jailbreakButton.setTitle("Jailbreak", for: .normal)
         jailbreakButton.setTitleColor(.black, for: .normal)
+        jailbreakButton.titleLabel?.textColor = .black
         jailbreakButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)
         jailbreakButton.backgroundColor = .white
         jailbreakButton.layer.cornerRadius = 28
@@ -310,19 +311,21 @@ class ViewController: UIViewController, ElectraUI {
         enableTweaksSwitch.isOn = true
         restoreRootfsSwitch.isOn = false
         logSwitch.isOn = false
-        let accent = UIColor.white
-        tweaksControl.onTintColor = accent
-        rootFSControl.onTintColor = accent
+        let tweaksAccent = UIColor(white: 0.28, alpha: 1.0)
+        tweaksControl.onTintColor = tweaksAccent
+        tweaksControl.thumbTintColor = .white
+        rootFSControl.onTintColor = UIColor(red: 1.0, green: 0.271, blue: 0.227, alpha: 1)
+        rootFSControl.thumbTintColor = .white
         NSLayoutConstraint.activate([
             tweaksLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
             tweaksLabel.topAnchor.constraint(equalTo: settingsCard.topAnchor, constant: 14),
             rootFSLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
-            rootFSLabel.topAnchor.constraint(equalTo: tweaksLabel.bottomAnchor, constant: 12),
+            rootFSLabel.topAnchor.constraint(equalTo: tweaksLabel.bottomAnchor, constant: 16),
             tweaksControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -20),
             tweaksControl.centerYAnchor.constraint(equalTo: tweaksLabel.centerYAnchor),
             rootFSControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -20),
             rootFSControl.centerYAnchor.constraint(equalTo: rootFSLabel.centerYAnchor),
-            settingsCard.heightAnchor.constraint(equalToConstant: 104)
+            settingsCard.heightAnchor.constraint(equalToConstant: 108)
         ])
         rootFSControl.addTarget(self, action: #selector(restoreRootFSChanged), for: .valueChanged)
         consoleLines = ["[Amfetamine] Ready on \(deviceSummary())"]
@@ -346,10 +349,10 @@ class ViewController: UIViewController, ElectraUI {
             consoleCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             consoleCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
             consoleCard.topAnchor.constraint(equalTo: deviceCard.bottomAnchor, constant: 14),
-            consoleCard.heightAnchor.constraint(equalToConstant: 128),
+            consoleCard.heightAnchor.constraint(equalToConstant: 168),
             jailbreakButton.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             jailbreakButton.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
-            jailbreakButton.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: 54),
+            jailbreakButton.topAnchor.constraint(equalTo: consoleCard.bottomAnchor, constant: 28),
             jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
             stageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             stageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
@@ -429,6 +432,7 @@ class ViewController: UIViewController, ElectraUI {
     private func setButtonAppearance(background: UIColor, titleColor: UIColor) {
         jailbreakButton.backgroundColor = background
         jailbreakButton.setTitleColor(titleColor, for: .normal)
+        jailbreakButton.titleLabel?.textColor = titleColor
         buttonGradientLayer.colors = [background.cgColor]
         buttonGradientLayer.frame = jailbreakButton.bounds
     }
