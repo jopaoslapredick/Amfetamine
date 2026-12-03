@@ -40,9 +40,11 @@ Built specifically to work offline on tethered downgrades (such as **SurrealRa1n
 ---
 
 ### Credits
-Huge thanks to **staturnz (`staturnzz`)**, the creator of **Amethyst**, whose work and `hemlock` integration made this project possible!
+Huge thanks to **staturnz (`staturnzz`)**, the creator of **Amethyst**, whose work and `hemlock` integration made this project possible! 
+https://github.com/staturnzz/amethyst/
+https://github.com/staturnzz/amethyst/
+https://github.com/staturnzz/amethyst/
 
-- **staturnz (`staturnzz`)** — Amethyst jailbreak & `hemlock` integration
 - **Taurine / Odyssey Team** (CoolStar & contributors) — base jailbreak, libhooker, Procursus, Sileo
 - **Linus Henze** — Fugu14 PPL/PAC bypass
 - **Felix Poulsen (`felix-pb`)** — KFD / `puaf_physpuppet` primitives
