@@ -11,7 +11,8 @@ Built specifically to work offline on tethered downgrades (such as **SurrealRa1n
 - **iOS Version:** iOS 14.5.1 (`18E212`, XNU `7195.100.367`)
 - **Downgrade Tool:** SurrealRa1n (tethered boot)
 - **Installation:** TrollStore (`ctbypass` signed with `IOSurfaceRootUserClient` entitlement)
-
+### Other devices
+- **In future**
 ---### Preview (Before & After)
 
 
