@@ -12,7 +12,13 @@ Built specifically to work offline on tethered downgrades (such as **SurrealRa1n
 - **Downgrade Tool:** SurrealRa1n (tethered boot)
 - **Installation:** TrollStore (`ctbypass` signed with `IOSurfaceRootUserClient` entitlement)
 
----
+---### Preview (Before & After)
+
+| Early Prototype (Non-working) | v2.0.0 Release (Working) |
+| :---: | :---: |
+<img width="591" height="1280" alt="image" src="https://github.com/user-attachments/assets/f3217545-68b3-4448-a0ac-4cab41f8820f" />
+<img width="591" height="1280" alt="image" src="https://github.com/user-attachments/assets/aeb6a111-e119-4d83-a6bb-aec85c6cd09f" />
+
 
 ### Key Changes Over Stock Taurine
 - **Offline Bundled Kernelcache:** Pre-extracted `kernelcache` for `iPhone12,5` (`18E212`) embedded directly in the app bundle — no network calls to Apple servers required.
