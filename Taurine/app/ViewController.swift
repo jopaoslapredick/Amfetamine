@@ -68,6 +68,11 @@ class ViewController: UIViewController, ElectraUI {
     private let tweaksControl = UISwitch()
     private let rootFSControl = UISwitch()
     private let gradientLayer = CAGradientLayer()
+    private let consoleCard = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let consoleTitle = UILabel()
+    private let consoleDot = UIView()
+    private let consoleTextView = UITextView()
+    private var consoleLines: [String] = []
     private let logButton = UIButton(type: .system)
 
     @IBOutlet weak var enableTweaksSwitch: UISwitch!
@@ -214,26 +219,30 @@ class ViewController: UIViewController, ElectraUI {
         view.backgroundColor = UIColor(red: 0.059, green: 0.071, blue: 0.133, alpha: 1)
 
         gradientLayer.colors = [
-            UIColor(red: 0.059, green: 0.071, blue: 0.133, alpha: 1).cgColor,
-            UIColor(red: 0.114, green: 0.102, blue: 0.231, alpha: 1).cgColor,
-            UIColor(red: 0.176, green: 0.118, blue: 0.306, alpha: 1).cgColor
+            UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
+            UIColor(red: 0.482, green: 0.173, blue: 0.749, alpha: 1).cgColor,
+            UIColor(red: 0.141, green: 0.0, blue: 0.275, alpha: 1).cgColor
         ]
-        gradientLayer.locations = [0, 0.52, 1]
+        gradientLayer.locations = [0, 0.48, 1]
         gradientLayer.startPoint = CGPoint(x: 0, y: 0)
         gradientLayer.endPoint = CGPoint(x: 1, y: 1)
         view.layer.insertSublayer(gradientLayer, at: 0)
 
         let gradientAnimation = CABasicAnimation(keyPath: "startPoint")
         gradientAnimation.fromValue = CGPoint(x: 0, y: 0)
-        gradientAnimation.toValue = CGPoint(x: 0.35, y: 0.65)
-        gradientAnimation.duration = 14
+        gradientAnimation.toValue = CGPoint(x: 0.65, y: 0.35)
+        gradientAnimation.duration = 12
         gradientAnimation.autoreverses = true
         gradientAnimation.repeatCount = .infinity
         gradientLayer.add(gradientAnimation, forKey: "odysseyGradient")
 
         titleLabel.text = "Amfetamine"
         titleLabel.textColor = .white
-        titleLabel.font = UIFont.systemFont(ofSize: 36, weight: .bold)
+        titleLabel.font = UIFont.systemFont(ofSize: 36, weight: .heavy)
+        titleLabel.layer.shadowColor = UIColor(red: 1.0, green: 0.35, blue: 0.78, alpha: 1).cgColor
+        titleLabel.layer.shadowOpacity = 0.45
+        titleLabel.layer.shadowRadius = 10
+        titleLabel.layer.shadowOffset = .zero
         titleLabel.textAlignment = .center
 
         deviceLabel.text = deviceSummary()
@@ -244,6 +253,10 @@ class ViewController: UIViewController, ElectraUI {
         deviceLabel.adjustsFontSizeToFitWidth = true
 
         let deviceCard = glassCard()
+        deviceCard.layer.shadowColor = UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1).cgColor
+        deviceCard.layer.shadowOpacity = 0.28
+        deviceCard.layer.shadowRadius = 12
+        deviceCard.layer.shadowOffset = CGSize(width: 0, height: 4)
         deviceCard.addSubview(deviceLabel)
         deviceLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -258,14 +271,15 @@ class ViewController: UIViewController, ElectraUI {
         jailbreakButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
         jailbreakButton.layer.cornerRadius = 28
         jailbreakButton.layer.masksToBounds = false
-        jailbreakButton.layer.shadowColor = UIColor.black.cgColor
-        jailbreakButton.layer.shadowOpacity = 0.35
-        jailbreakButton.layer.shadowRadius = 18
-        jailbreakButton.layer.shadowOffset = CGSize(width: 0, height: 8)
+        jailbreakButton.layer.shadowColor = UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1).cgColor
+        jailbreakButton.layer.shadowOpacity = 0.72
+        jailbreakButton.layer.shadowRadius = 24
+        jailbreakButton.layer.shadowOffset = CGSize(width: 0, height: 10)
         jailbreakButton.setGradient(colors: [
-            UIColor(red: 0.42, green: 0.28, blue: 0.95, alpha: 1),
-            UIColor(red: 0.76, green: 0.32, blue: 0.92, alpha: 1)
-        ], delta: 0.12)
+            UIColor(red: 1.0, green: 0.35, blue: 0.48, alpha: 1),
+            UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1),
+            UIColor(red: 0.58, green: 0.16, blue: 0.88, alpha: 1)
+        ], delta: 0.18)
 
         stageLabel.text = "Ready"
         stageLabel.textColor = UIColor.white.withAlphaComponent(0.68)
@@ -278,6 +292,8 @@ class ViewController: UIViewController, ElectraUI {
         traceLabel.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
         traceLabel.textAlignment = .center
         traceLabel.lineBreakMode = .byTruncatingTail
+
+        configureConsole()
 
         let tweaksLabel = settingLabel("Enable Tweaks")
         let rootFSLabel = settingLabel("Restore RootFS")
@@ -318,7 +334,7 @@ class ViewController: UIViewController, ElectraUI {
         ])
         rootFSControl.addTarget(self, action: #selector(restoreRootFSChanged), for: .valueChanged)
 
-        [titleLabel, deviceCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
+        [titleLabel, deviceCard, consoleCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -329,9 +345,14 @@ class ViewController: UIViewController, ElectraUI {
             deviceCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             deviceCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
             deviceCard.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
+            consoleCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
+            consoleCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            consoleCard.topAnchor.constraint(equalTo: deviceCard.bottomAnchor, constant: 14),
+            consoleCard.heightAnchor.constraint(equalToConstant: 128),
             jailbreakButton.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             jailbreakButton.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
-            jailbreakButton.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            jailbreakButton.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: 54),
+            jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
             jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
             stageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             stageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
@@ -343,6 +364,50 @@ class ViewController: UIViewController, ElectraUI {
             settingsCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             settingsCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
             settingsCard.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
+        ])
+    }
+
+    private func configureConsole() {
+        consoleCard.layer.cornerRadius = 16
+        consoleCard.layer.borderWidth = 1
+        consoleCard.layer.borderColor = UIColor.white.withAlphaComponent(0.2).cgColor
+        consoleCard.clipsToBounds = true
+
+        consoleTitle.text = "CONSOLE"
+        consoleTitle.textColor = UIColor(red: 0.62, green: 1.0, blue: 0.72, alpha: 0.9)
+        consoleTitle.font = UIFont.monospacedSystemFont(ofSize: 10, weight: .bold)
+
+        consoleDot.backgroundColor = UIColor(red: 0.32, green: 1.0, blue: 0.55, alpha: 1)
+        consoleDot.layer.cornerRadius = 4
+        consoleDot.layer.shadowColor = consoleDot.backgroundColor?.cgColor
+        consoleDot.layer.shadowOpacity = 0.9
+        consoleDot.layer.shadowRadius = 5
+        consoleDot.layer.shadowOffset = .zero
+
+        consoleTextView.backgroundColor = .clear
+        consoleTextView.textColor = UIColor.white.withAlphaComponent(0.9)
+        consoleTextView.font = UIFont(name: "Menlo-Regular", size: 11.5) ?? UIFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
+        consoleTextView.isEditable = false
+        consoleTextView.isSelectable = false
+        consoleTextView.isScrollEnabled = true
+        consoleTextView.showsVerticalScrollIndicator = false
+        consoleTextView.textContainerInset = UIEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
+
+        [consoleTitle, consoleDot, consoleTextView].forEach {
+            consoleCard.contentView.addSubview($0)
+            $0.translatesAutoresizingMaskIntoConstraints = false
+        }
+        NSLayoutConstraint.activate([
+            consoleDot.leadingAnchor.constraint(equalTo: consoleCard.contentView.leadingAnchor, constant: 16),
+            consoleDot.topAnchor.constraint(equalTo: consoleCard.contentView.topAnchor, constant: 14),
+            consoleDot.widthAnchor.constraint(equalToConstant: 8),
+            consoleDot.heightAnchor.constraint(equalToConstant: 8),
+            consoleTitle.leadingAnchor.constraint(equalTo: consoleDot.trailingAnchor, constant: 8),
+            consoleTitle.centerYAnchor.constraint(equalTo: consoleDot.centerYAnchor),
+            consoleTextView.leadingAnchor.constraint(equalTo: consoleCard.contentView.leadingAnchor, constant: 14),
+            consoleTextView.trailingAnchor.constraint(equalTo: consoleCard.contentView.trailingAnchor, constant: -14),
+            consoleTextView.topAnchor.constraint(equalTo: consoleTitle.bottomAnchor, constant: 8),
+            consoleTextView.bottomAnchor.constraint(equalTo: consoleCard.contentView.bottomAnchor, constant: -8)
         ])
     }
 
@@ -378,7 +443,7 @@ class ViewController: UIViewController, ElectraUI {
 
     @objc private func restoreRootFSChanged() {
         restoreRootfsSwitch.isOn = rootFSControl.isOn
-        let color = rootFSControl.isOn ? UIColor.systemRed : UIColor(red: 0.42, green: 0.28, blue: 0.95, alpha: 1)
+        let color = rootFSControl.isOn ? UIColor.systemRed : UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1)
         jailbreakButton.setGradient(colors: [color.withAlphaComponent(0.9), color.withAlphaComponent(0.65)], delta: 0.12)
         stageLabel.text = rootFSControl.isOn ? "Restore RootFS enabled" : "Ready"
     }
@@ -398,6 +463,15 @@ class ViewController: UIViewController, ElectraUI {
             self.stageLabel.text = msg
             self.traceLabel.text = msg
             self.traceLabel.isHidden = false
+            self.consoleLines.append(msg)
+            if self.consoleLines.count > 6 {
+                self.consoleLines.removeFirst(self.consoleLines.count - 6)
+            }
+            self.consoleTextView.text = self.consoleLines.joined(separator: "\n")
+            if !self.consoleTextView.text.isEmpty {
+                let end = NSRange(location: self.consoleTextView.text.count - 1, length: 1)
+                self.consoleTextView.scrollRangeToVisible(end)
+            }
             self.traceLabel.setNeedsLayout()
             self.traceLabel.layoutIfNeeded()
         }
