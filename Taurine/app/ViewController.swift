@@ -75,6 +75,9 @@ class ViewController: UIViewController, ElectraUI {
     private let consoleTextView = UITextView()
     private var consoleLines: [String] = []
     private let logButton = UIButton(type: .system)
+    private let settingsButton = UIButton(type: .system)
+    private let celebrationEmitter = CAEmitterLayer()
+    private let developerDiscordHandle = "@jopaoslapredick"
 
     @IBOutlet weak var enableTweaksSwitch: UISwitch!
     @IBOutlet weak var restoreRootfsSwitch: UISwitch!
@@ -93,11 +96,19 @@ class ViewController: UIViewController, ElectraUI {
         super.viewDidLoad()
         activeTraceController = self
         trace_set_callback(amfetamineTraceCallback)
+        UserDefaults.standard.register(defaults: ["amfetamine_show_console": true])
         view.backgroundColor = .clear
         for subview in view.subviews {
             subview.isHidden = true
         }
         configureOdysseyInterface()
+        detectInterruptedJailbreak()
+        if UserDefaults.standard.bool(forKey: "amfetamine_celebrate_pending") {
+            UserDefaults.standard.set(false, forKey: "amfetamine_celebrate_pending")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                self.showCelebration()
+            }
+        }
 
         //This will reset user defaults, used it a lot for testing
         /*
@@ -220,47 +231,34 @@ class ViewController: UIViewController, ElectraUI {
          updateOdysseyView, scrollView, switchesView, themeCopyrightButton].forEach {
             $0?.isHidden = true
         }
-        view.backgroundColor = .clear
+        view.backgroundColor = .black
         backgroundGradientLayer.removeFromSuperlayer()
-        backgroundGradientLayer.colors = [
-            UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
-            UIColor(red: 0.541, green: 0.169, blue: 0.886, alpha: 1).cgColor,
-            UIColor(red: 0.141, green: 0.0, blue: 0.275, alpha: 1).cgColor
-        ]
-        backgroundGradientLayer.locations = [0, 0.48, 1]
-        backgroundGradientLayer.startPoint = CGPoint(x: 0, y: 0)
-        backgroundGradientLayer.endPoint = CGPoint(x: 1, y: 1)
+        backgroundGradientLayer.colors = [UIColor.black.cgColor]
+        backgroundGradientLayer.removeAllAnimations()
         view.layer.insertSublayer(backgroundGradientLayer, at: 0)
-
-        let gradientAnimation = CABasicAnimation(keyPath: "startPoint")
-        gradientAnimation.fromValue = CGPoint(x: 0, y: 0)
-        gradientAnimation.toValue = CGPoint(x: 0.65, y: 0.35)
-        gradientAnimation.duration = 12
-        gradientAnimation.autoreverses = true
-        gradientAnimation.repeatCount = .infinity
-        backgroundGradientLayer.add(gradientAnimation, forKey: "odysseyGradient")
 
         titleLabel.text = "Amfetamine"
         titleLabel.textColor = .white
         titleLabel.font = UIFont.systemFont(ofSize: 36, weight: .heavy)
-        titleLabel.layer.shadowColor = UIColor(red: 1.0, green: 0.35, blue: 0.78, alpha: 1).cgColor
-        titleLabel.layer.shadowOpacity = 0.45
-        titleLabel.layer.shadowRadius = 10
-        titleLabel.layer.shadowOffset = .zero
+        titleLabel.layer.shadowOpacity = 0
         titleLabel.textAlignment = .center
 
+        settingsButton.setTitle("Settings", for: .normal)
+        settingsButton.setTitleColor(.white, for: .normal)
+        settingsButton.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        settingsButton.addTarget(self, action: #selector(openSettings), for: .touchUpInside)
+
         deviceLabel.text = deviceSummary()
-        deviceLabel.textColor = UIColor.white.withAlphaComponent(0.82)
+        deviceLabel.textColor = UIColor(red: 0.557, green: 0.557, blue: 0.576, alpha: 1)
         deviceLabel.font = UIFont.monospacedSystemFont(ofSize: 13, weight: .medium)
         deviceLabel.textAlignment = .center
         deviceLabel.numberOfLines = 1
         deviceLabel.adjustsFontSizeToFitWidth = true
 
         let deviceCard = glassCard()
-        deviceCard.layer.shadowColor = UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1).cgColor
-        deviceCard.layer.shadowOpacity = 0.28
-        deviceCard.layer.shadowRadius = 12
-        deviceCard.layer.shadowOffset = CGSize(width: 0, height: 4)
+        deviceCard.backgroundColor = UIColor(red: 0.051, green: 0.051, blue: 0.059, alpha: 1)
+        deviceCard.layer.borderColor = UIColor(red: 0.149, green: 0.149, blue: 0.161, alpha: 1).cgColor
+        deviceCard.layer.shadowOpacity = 0
         deviceCard.addSubview(deviceLabel)
         deviceLabel.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -271,30 +269,22 @@ class ViewController: UIViewController, ElectraUI {
         ])
 
         jailbreakButton.setTitle("Jailbreak", for: .normal)
-        jailbreakButton.setTitleColor(.white, for: .normal)
-        jailbreakButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        jailbreakButton.setTitleColor(.black, for: .normal)
+        jailbreakButton.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+        jailbreakButton.backgroundColor = .white
         jailbreakButton.layer.cornerRadius = 28
-        jailbreakButton.layer.masksToBounds = false
-        jailbreakButton.layer.shadowColor = UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1).cgColor
-        jailbreakButton.layer.shadowOpacity = 0.72
-        jailbreakButton.layer.shadowRadius = 24
-        jailbreakButton.layer.shadowOffset = CGSize(width: 0, height: 10)
-        buttonGradientLayer.colors = [
-            UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
-            UIColor(red: 1.0, green: 0.420, blue: 0.420, alpha: 1).cgColor
-        ]
-        buttonGradientLayer.startPoint = CGPoint(x: 0, y: 0.5)
-        buttonGradientLayer.endPoint = CGPoint(x: 1, y: 0.5)
+        jailbreakButton.layer.masksToBounds = true
+        buttonGradientLayer.colors = [UIColor.white.cgColor]
         jailbreakButton.layer.insertSublayer(buttonGradientLayer, at: 0)
 
         stageLabel.text = "Ready"
-        stageLabel.textColor = UIColor.white.withAlphaComponent(0.68)
+        stageLabel.textColor = UIColor(red: 0.557, green: 0.557, blue: 0.576, alpha: 1)
         stageLabel.font = UIFont.systemFont(ofSize: 13, weight: .medium)
         stageLabel.textAlignment = .center
         stageLabel.numberOfLines = 2
 
         traceLabel.numberOfLines = 1
-        traceLabel.textColor = UIColor.white.withAlphaComponent(0.45)
+        traceLabel.textColor = UIColor(red: 0.557, green: 0.557, blue: 0.576, alpha: 1)
         traceLabel.font = UIFont.monospacedSystemFont(ofSize: 11, weight: .regular)
         traceLabel.textAlignment = .center
         traceLabel.lineBreakMode = .byTruncatingTail
@@ -303,10 +293,10 @@ class ViewController: UIViewController, ElectraUI {
 
         let tweaksLabel = settingLabel("Enable Tweaks")
         let rootFSLabel = settingLabel("Restore RootFS")
-        settingsCard.backgroundColor = UIColor.white.withAlphaComponent(0.09)
-        settingsCard.layer.cornerRadius = 22
+        settingsCard.backgroundColor = .black
+        settingsCard.layer.cornerRadius = 16
         settingsCard.layer.borderWidth = 1
-        settingsCard.layer.borderColor = UIColor.white.withAlphaComponent(0.12).cgColor
+        settingsCard.layer.borderColor = UIColor(red: 0.133, green: 0.133, blue: 0.145, alpha: 1).cgColor
         settingsCard.addSubview(tweaksLabel)
         settingsCard.addSubview(rootFSLabel)
         settingsCard.addSubview(tweaksControl)
@@ -320,7 +310,7 @@ class ViewController: UIViewController, ElectraUI {
         enableTweaksSwitch.isOn = true
         restoreRootfsSwitch.isOn = false
         logSwitch.isOn = false
-        let accent = UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1)
+        let accent = UIColor.white
         tweaksControl.onTintColor = accent
         rootFSControl.onTintColor = accent
         NSLayoutConstraint.activate([
@@ -335,10 +325,11 @@ class ViewController: UIViewController, ElectraUI {
             settingsCard.heightAnchor.constraint(equalToConstant: 104)
         ])
         rootFSControl.addTarget(self, action: #selector(restoreRootFSChanged), for: .valueChanged)
-        consoleLines = ["[Amfetamine] Ready on iPhone12,5 (iOS 14.5.1)"]
+        consoleLines = ["[Amfetamine] Ready on \(deviceSummary())"]
         consoleTextView.text = consoleLines[0]
+        consoleCard.isHidden = !UserDefaults.standard.bool(forKey: "amfetamine_show_console")
 
-        [titleLabel, deviceCard, consoleCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
+        [titleLabel, settingsButton, deviceCard, consoleCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
             view.addSubview($0)
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -346,6 +337,9 @@ class ViewController: UIViewController, ElectraUI {
             titleLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 24),
             titleLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -24),
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 36),
+            settingsButton.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
+            settingsButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            settingsButton.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.leadingAnchor),
             deviceCard.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             deviceCard.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
             deviceCard.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
@@ -371,16 +365,17 @@ class ViewController: UIViewController, ElectraUI {
     }
 
     private func configureConsole() {
-        consoleCard.layer.cornerRadius = 16
+        consoleCard.layer.cornerRadius = 12
         consoleCard.layer.borderWidth = 1
-        consoleCard.layer.borderColor = UIColor.white.withAlphaComponent(0.2).cgColor
+        consoleCard.layer.borderColor = UIColor(red: 0.133, green: 0.133, blue: 0.145, alpha: 1).cgColor
+        consoleCard.backgroundColor = UIColor(red: 0.039, green: 0.039, blue: 0.047, alpha: 1)
         consoleCard.clipsToBounds = true
 
         consoleTitle.text = "CONSOLE"
-        consoleTitle.textColor = UIColor(red: 0.62, green: 1.0, blue: 0.72, alpha: 0.9)
+        consoleTitle.textColor = UIColor(red: 0.82, green: 0.82, blue: 0.84, alpha: 1)
         consoleTitle.font = UIFont.monospacedSystemFont(ofSize: 10, weight: .bold)
 
-        consoleDot.backgroundColor = UIColor(red: 0.32, green: 1.0, blue: 0.55, alpha: 1)
+        consoleDot.backgroundColor = UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1)
         consoleDot.layer.cornerRadius = 4
         consoleDot.layer.shadowColor = consoleDot.backgroundColor?.cgColor
         consoleDot.layer.shadowOpacity = 0.9
@@ -388,7 +383,7 @@ class ViewController: UIViewController, ElectraUI {
         consoleDot.layer.shadowOffset = .zero
 
         consoleTextView.backgroundColor = .clear
-        consoleTextView.textColor = UIColor.white.withAlphaComponent(0.9)
+        consoleTextView.textColor = UIColor(red: 0.82, green: 0.82, blue: 0.84, alpha: 1)
         consoleTextView.font = UIFont(name: "Menlo-Regular", size: 11.5) ?? UIFont.monospacedSystemFont(ofSize: 11.5, weight: .regular)
         consoleTextView.isEditable = false
         consoleTextView.isSelectable = false
@@ -431,6 +426,13 @@ class ViewController: UIViewController, ElectraUI {
         return label
     }
 
+    private func setButtonAppearance(background: UIColor, titleColor: UIColor) {
+        jailbreakButton.backgroundColor = background
+        jailbreakButton.setTitleColor(titleColor, for: .normal)
+        buttonGradientLayer.colors = [background.cgColor]
+        buttonGradientLayer.frame = jailbreakButton.bounds
+    }
+
     private func deviceSummary() -> String {
         var machine = utsname()
         uname(&machine)
@@ -446,9 +448,85 @@ class ViewController: UIViewController, ElectraUI {
 
     @objc private func restoreRootFSChanged() {
         restoreRootfsSwitch.isOn = rootFSControl.isOn
-        let color = rootFSControl.isOn ? UIColor.systemRed : UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1)
-        jailbreakButton.setGradient(colors: [color.withAlphaComponent(0.9), color.withAlphaComponent(0.65)], delta: 0.12)
         stageLabel.text = rootFSControl.isOn ? "Restore RootFS enabled" : "Ready"
+    }
+
+    @objc private func openSettings() {
+        let alert = UIAlertController(title: "Settings", message: "Amfetamine v3.0.0\nDeveloper: \(developerDiscordHandle)", preferredStyle: .actionSheet)
+        let consoleTitle = UserDefaults.standard.bool(forKey: "amfetamine_show_console") ? "Hide Console Logs" : "Show Console Logs"
+        alert.addAction(UIAlertAction(title: consoleTitle, style: .default) { _ in
+            let shown = !UserDefaults.standard.bool(forKey: "amfetamine_show_console")
+            UserDefaults.standard.set(shown, forKey: "amfetamine_show_console")
+            self.consoleCard.isHidden = !shown
+        })
+        alert.addAction(UIAlertAction(title: "Export Diagnostic Logs", style: .default) { _ in
+            self.presentDiagnosticShare()
+        })
+        alert.addAction(UIAlertAction(title: "Copy Developer Handle", style: .default) { _ in
+            UIPasteboard.general.string = self.developerDiscordHandle
+        })
+        alert.addAction(UIAlertAction(title: "Thanks to staturnz / Amethyst", style: .default, handler: nil))
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        if let popover = alert.popoverPresentationController {
+            popover.sourceView = settingsButton
+            popover.sourceRect = settingsButton.bounds
+        }
+        present(alert, animated: true)
+    }
+
+    private func diagnosticURL() -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("amfetamine-diagnostic.txt")
+        let machine = deviceSummary()
+        let lastStage = stageLabel.text ?? "Unknown"
+        let log = consoleLines.joined(separator: "\n")
+        let text = "Amfetamine v3.0.0\nDevice: \(machine)\nLast stage: \(lastStage)\n\nFull log:\n\(log)\n"
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    private func presentDiagnosticShare() {
+        guard let url = diagnosticURL() else { return }
+        let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.sourceView = settingsButton
+            popover.sourceRect = settingsButton.bounds
+        }
+        present(activity, animated: true)
+    }
+
+    private func detectInterruptedJailbreak() {
+        guard UserDefaults.standard.bool(forKey: "amfetamine_jb_in_progress") else { return }
+        UserDefaults.standard.set(false, forKey: "amfetamine_jb_in_progress")
+        displayTraceStep("Warning: previous jailbreak attempt may have panicked the device")
+        showAlert("Jailbreak Interrupted", "The previous attempt did not complete. Film the next attempt with another phone and send the video to Discord for diagnosis.", sync: false)
+    }
+
+    private func showCelebration() {
+        let emitter = CAEmitterCell()
+        emitter.birthRate = 55
+        emitter.lifetime = 3.5
+        emitter.velocity = 180
+        emitter.velocityRange = 70
+        emitter.emissionLongitude = .pi
+        emitter.emissionRange = .pi / 2
+        emitter.spin = 3
+        emitter.spinRange = 6
+        emitter.scale = 0.05
+        emitter.scaleRange = 0.04
+        emitter.contents = UIImage(systemName: "circle.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal).cgImage
+        celebrationEmitter.emitterCells = [emitter]
+        celebrationEmitter.emitterPosition = CGPoint(x: view.bounds.midX, y: -10)
+        celebrationEmitter.emitterShape = .line
+        celebrationEmitter.emitterSize = CGSize(width: view.bounds.width, height: 1)
+        view.layer.addSublayer(celebrationEmitter)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+            self.celebrationEmitter.birthRate = 0
+            self.celebrationEmitter.removeFromSuperlayer()
+        }
     }
 
     @objc private func openTraceLog() {
@@ -457,7 +535,7 @@ class ViewController: UIViewController, ElectraUI {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        view.backgroundColor = .clear
+        view.backgroundColor = .black
         backgroundGradientLayer.frame = view.bounds
         view.layer.insertSublayer(backgroundGradientLayer, at: 0)
         buttonGradientLayer.frame = jailbreakButton.bounds
@@ -518,6 +596,7 @@ class ViewController: UIViewController, ElectraUI {
     }
     
     @IBAction func jailbreak() {
+        UserDefaults.standard.set(true, forKey: "amfetamine_jb_in_progress")
         jailbreakButton?.isEnabled = false
         containerView.isUserInteractionEnabled = false
         UIApplication.shared.isIdleTimerDisabled = true
@@ -533,6 +612,7 @@ class ViewController: UIViewController, ElectraUI {
             }
         }
         self.jailbreakButton.setTitle("Exploiting Kernel...", for: .normal)
+        self.setButtonAppearance(background: UIColor(red: 0.11, green: 0.11, blue: 0.12, alpha: 1), titleColor: .white)
         self.jailbreakButton.setProgress(0.33, animated: true)
         
         enableTweaksSwitch.isOn = tweaksControl.isOn
@@ -687,12 +767,16 @@ class ViewController: UIViewController, ElectraUI {
                     self.jailbreakButton.setProgress(err == .ERR_NOERR ? 1.0 : 0, animated: true)
                     if err != .ERR_NOERR {
                         self.jailbreakButton.setTitle("Jailbreak Failed", for: .normal)
+                        self.setButtonAppearance(background: UIColor(red: 1.0, green: 0.271, blue: 0.227, alpha: 1), titleColor: .white)
                         self.jailbreakButton.isEnabled = true
                         self.containerView.isUserInteractionEnabled = true
                         UIApplication.shared.isIdleTimerDisabled = false
                         self.showAlert("Jailbreak Failed", "\(String(describing: err))", sync: false)
                     } else {
                         self.jailbreakButton.setTitle("Jailbroken", for: .normal)
+                        self.setButtonAppearance(background: UIColor(red: 0.188, green: 0.82, blue: 0.345, alpha: 1), titleColor: .black)
+                        UserDefaults.standard.set(false, forKey: "amfetamine_jb_in_progress")
+                        UserDefaults.standard.set(true, forKey: "amfetamine_celebrate_pending")
                     }
                 }
             }

@@ -1041,7 +1041,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Taurine/resources",
 				);
-				MARKETING_VERSION = "1.1.7-3";
+				MARKETING_VERSION = "3.0.0";
 				PRODUCT_BUNDLE_IDENTIFIER = com.amfetamine.jailbreak;
 				PRODUCT_NAME = Amfetamine;
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1071,7 +1071,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Taurine/resources",
 				);
-				MARKETING_VERSION = "1.1.7-3";
+				MARKETING_VERSION = "3.0.0";
 				PRODUCT_BUNDLE_IDENTIFIER = com.amfetamine.jailbreak;
 				PRODUCT_NAME = Amfetamine;
 				PROVISIONING_PROFILE_SPECIFIER = "";
