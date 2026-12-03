@@ -67,7 +67,8 @@ class ViewController: UIViewController, ElectraUI {
     private let settingsCard = UIView()
     private let tweaksControl = UISwitch()
     private let rootFSControl = UISwitch()
-    private let gradientLayer = CAGradientLayer()
+    private let backgroundGradientLayer = CAGradientLayer()
+    private let buttonGradientLayer = CAGradientLayer()
     private let consoleCard = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
     private let consoleTitle = UILabel()
     private let consoleDot = UIView()
@@ -202,7 +203,6 @@ class ViewController: UIViewController, ElectraUI {
         backgroundOverlay.backgroundColor = theme.backgroundOverlay ?? UIColor.clear
         themeCopyrightButton.isHidden = theme.copyrightString.isEmpty
         
-        jailbreakButton.setGradient(colors: theme.progressGradientColors, delta: theme.progressGradientDelta)
     }
     
     func updateButton(_ title: String) {
@@ -216,17 +216,17 @@ class ViewController: UIViewController, ElectraUI {
          updateOdysseyView, scrollView, switchesView, themeCopyrightButton].forEach {
             $0?.isHidden = true
         }
-        view.backgroundColor = UIColor(red: 0.059, green: 0.071, blue: 0.133, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.06, green: 0.07, blue: 0.13, alpha: 1.0)
 
-        gradientLayer.colors = [
+        backgroundGradientLayer.colors = [
             UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
-            UIColor(red: 0.482, green: 0.173, blue: 0.749, alpha: 1).cgColor,
+            UIColor(red: 0.541, green: 0.169, blue: 0.886, alpha: 1).cgColor,
             UIColor(red: 0.141, green: 0.0, blue: 0.275, alpha: 1).cgColor
         ]
-        gradientLayer.locations = [0, 0.48, 1]
-        gradientLayer.startPoint = CGPoint(x: 0, y: 0)
-        gradientLayer.endPoint = CGPoint(x: 1, y: 1)
-        view.layer.insertSublayer(gradientLayer, at: 0)
+        backgroundGradientLayer.locations = [0, 0.48, 1]
+        backgroundGradientLayer.startPoint = CGPoint(x: 0, y: 0)
+        backgroundGradientLayer.endPoint = CGPoint(x: 1, y: 1)
+        view.layer.insertSublayer(backgroundGradientLayer, at: 0)
 
         let gradientAnimation = CABasicAnimation(keyPath: "startPoint")
         gradientAnimation.fromValue = CGPoint(x: 0, y: 0)
@@ -234,7 +234,7 @@ class ViewController: UIViewController, ElectraUI {
         gradientAnimation.duration = 12
         gradientAnimation.autoreverses = true
         gradientAnimation.repeatCount = .infinity
-        gradientLayer.add(gradientAnimation, forKey: "odysseyGradient")
+        backgroundGradientLayer.add(gradientAnimation, forKey: "odysseyGradient")
 
         titleLabel.text = "Amfetamine"
         titleLabel.textColor = .white
@@ -275,11 +275,13 @@ class ViewController: UIViewController, ElectraUI {
         jailbreakButton.layer.shadowOpacity = 0.72
         jailbreakButton.layer.shadowRadius = 24
         jailbreakButton.layer.shadowOffset = CGSize(width: 0, height: 10)
-        jailbreakButton.setGradient(colors: [
-            UIColor(red: 1.0, green: 0.35, blue: 0.48, alpha: 1),
-            UIColor(red: 1.0, green: 0.18, blue: 0.58, alpha: 1),
-            UIColor(red: 0.58, green: 0.16, blue: 0.88, alpha: 1)
-        ], delta: 0.18)
+        buttonGradientLayer.colors = [
+            UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
+            UIColor(red: 1.0, green: 0.420, blue: 0.420, alpha: 1).cgColor
+        ]
+        buttonGradientLayer.startPoint = CGPoint(x: 0, y: 0.5)
+        buttonGradientLayer.endPoint = CGPoint(x: 1, y: 0.5)
+        jailbreakButton.layer.insertSublayer(buttonGradientLayer, at: 0)
 
         stageLabel.text = "Ready"
         stageLabel.textColor = UIColor.white.withAlphaComponent(0.68)
@@ -305,8 +307,8 @@ class ViewController: UIViewController, ElectraUI {
         settingsCard.addSubview(rootFSLabel)
         settingsCard.addSubview(tweaksControl)
         settingsCard.addSubview(rootFSControl)
-        settingsCard.addSubview(logButton)
-        [tweaksLabel, rootFSLabel, tweaksControl, rootFSControl, logButton].forEach {
+        logButton.isHidden = true
+        [tweaksLabel, rootFSLabel, tweaksControl, rootFSControl].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         tweaksControl.isOn = true
@@ -314,25 +316,23 @@ class ViewController: UIViewController, ElectraUI {
         enableTweaksSwitch.isOn = true
         restoreRootfsSwitch.isOn = false
         logSwitch.isOn = false
-        logButton.setImage(UIImage(systemName: "terminal"), for: .normal)
-        logButton.tintColor = UIColor.white.withAlphaComponent(0.8)
-        logButton.addTarget(self, action: #selector(openTraceLog), for: .touchUpInside)
+        let accent = UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1)
+        tweaksControl.onTintColor = accent
+        rootFSControl.onTintColor = accent
         NSLayoutConstraint.activate([
             tweaksLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
             tweaksLabel.topAnchor.constraint(equalTo: settingsCard.topAnchor, constant: 14),
             rootFSLabel.leadingAnchor.constraint(equalTo: settingsCard.leadingAnchor, constant: 18),
             rootFSLabel.topAnchor.constraint(equalTo: tweaksLabel.bottomAnchor, constant: 12),
-            tweaksControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -54),
+            tweaksControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -20),
             tweaksControl.centerYAnchor.constraint(equalTo: tweaksLabel.centerYAnchor),
-            rootFSControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -54),
+            rootFSControl.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -20),
             rootFSControl.centerYAnchor.constraint(equalTo: rootFSLabel.centerYAnchor),
-            logButton.trailingAnchor.constraint(equalTo: settingsCard.trailingAnchor, constant: -14),
-            logButton.centerYAnchor.constraint(equalTo: settingsCard.centerYAnchor),
-            logButton.widthAnchor.constraint(equalToConstant: 32),
-            logButton.heightAnchor.constraint(equalToConstant: 32),
             settingsCard.heightAnchor.constraint(equalToConstant: 104)
         ])
         rootFSControl.addTarget(self, action: #selector(restoreRootFSChanged), for: .valueChanged)
+        consoleLines = ["[Amfetamine] Ready on iPhone12,5 (iOS 14.5.1)"]
+        consoleTextView.text = consoleLines[0]
 
         [titleLabel, deviceCard, consoleCard, jailbreakButton, stageLabel, traceLabel, settingsCard].forEach {
             view.addSubview($0)
@@ -352,7 +352,6 @@ class ViewController: UIViewController, ElectraUI {
             jailbreakButton.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             jailbreakButton.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
             jailbreakButton.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: 54),
-            jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
             jailbreakButton.heightAnchor.constraint(equalToConstant: 56),
             stageLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             stageLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
@@ -454,7 +453,10 @@ class ViewController: UIViewController, ElectraUI {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        gradientLayer.frame = view.bounds
+        backgroundGradientLayer.frame = view.bounds
+        buttonGradientLayer.frame = jailbreakButton.bounds
+        buttonGradientLayer.cornerRadius = jailbreakButton.bounds.height / 2
+        jailbreakButton.layer.cornerRadius = jailbreakButton.bounds.height / 2
     }
 
     fileprivate func displayTraceStep(_ msg: String) {
