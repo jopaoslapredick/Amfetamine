@@ -14,10 +14,10 @@ Built specifically to work offline on tethered downgrades (such as **SurrealRa1n
 
 ---### Preview (Before & After)
 
+
 | Early Prototype (Non-working) | v2.0.0 Release (Working) |
 | :---: | :---: |
-<img width="591" height="1280" alt="image" src="https://github.com/user-attachments/assets/f3217545-68b3-4448-a0ac-4cab41f8820f" />
-<img width="591" height="1280" alt="image" src="https://github.com/user-attachments/assets/aeb6a111-e119-4d83-a6bb-aec85c6cd09f" />
+| <img width="260" alt="Early Prototype" src="https://github.com/user-attachments/assets/f3217545-68b3-4448-a0ac-4cab41f8820f" /> | <img width="260" alt="v2.0.0 Release" src="https://github.com/user-attachments/assets/aeb6a111-e119-4d83-a6bb-aec85c6cd09f" /> |
 
 
 ### Key Changes Over Stock Taurine
