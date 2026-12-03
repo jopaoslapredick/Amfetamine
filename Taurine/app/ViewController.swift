@@ -93,6 +93,10 @@ class ViewController: UIViewController, ElectraUI {
         super.viewDidLoad()
         activeTraceController = self
         trace_set_callback(amfetamineTraceCallback)
+        view.backgroundColor = .clear
+        for subview in view.subviews {
+            subview.isHidden = true
+        }
         configureOdysseyInterface()
 
         //This will reset user defaults, used it a lot for testing
@@ -216,8 +220,8 @@ class ViewController: UIViewController, ElectraUI {
          updateOdysseyView, scrollView, switchesView, themeCopyrightButton].forEach {
             $0?.isHidden = true
         }
-        view.backgroundColor = UIColor(red: 0.06, green: 0.07, blue: 0.13, alpha: 1.0)
-
+        view.backgroundColor = .clear
+        backgroundGradientLayer.removeFromSuperlayer()
         backgroundGradientLayer.colors = [
             UIColor(red: 1.0, green: 0.180, blue: 0.576, alpha: 1).cgColor,
             UIColor(red: 0.541, green: 0.169, blue: 0.886, alpha: 1).cgColor,
@@ -453,7 +457,9 @@ class ViewController: UIViewController, ElectraUI {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        view.backgroundColor = .clear
         backgroundGradientLayer.frame = view.bounds
+        view.layer.insertSublayer(backgroundGradientLayer, at: 0)
         buttonGradientLayer.frame = jailbreakButton.bounds
         buttonGradientLayer.cornerRadius = jailbreakButton.bounds.height / 2
         jailbreakButton.layer.cornerRadius = jailbreakButton.bounds.height / 2
